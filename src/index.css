@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #14683b;
+  --color-primary-dark: #0b3d24;
+  --color-fresh: #2e9e5b;
+  --color-surface: #f4f9ec;
+  --color-soft-green: #d9efc2;
+  --color-accent: #f2b81f;
+  --color-ink: #1f2a24;
+
+  --font-hero: "Pacifico", cursive;
+  --font-sans: "Nunito Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  --radius-card: 20px;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background-color: var(--color-surface);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-width: 360px;
+    overflow-x: hidden;
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+  }
+}
+
+.font-hero {
+  font-family: var(--font-hero);
+}
+
+.card-rounded {
+  border-radius: 20px;
+}
+
+.organic-blob {
+  border-radius: 56% 44% 62% 38% / 44% 58% 42% 56%;
+}
+
+.soft-shadow {
+  box-shadow: 0 10px 30px -12px rgba(20, 104, 59, 0.14);
+}

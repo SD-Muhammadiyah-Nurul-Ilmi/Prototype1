@@ -1,0 +1,557 @@
+import { useCallback, useEffect, useState } from 'react';
+import {
+  AlertCircle,
+  CalendarDays,
+  CheckCircle2,
+  ClipboardList,
+  Loader2,
+  Send,
+  ShieldCheck,
+} from 'lucide-react';
+import OrganicPageHeader from '../components/OrganicPageHeader';
+import Card from '../components/Card';
+import Button from '../components/Button';
+import { EmptyState, ErrorState, LoadingState } from '../components/StatusState';
+import { getPpdbInfo, submitPpdbForm } from '../services/ppdbService';
+import { cleanEmptyList, displayOrSoon, isEmptyValue } from '../utils/helpers';
+
+const initialForm = {
+  namaCalonSiswa: '',
+  jenisKelamin: '',
+  tempatLahir: '',
+  tanggalLahir: '',
+  asalTkRa: '',
+  namaOrangTua: '',
+  nomorTelepon: '',
+  email: '',
+  alamat: '',
+  catatan: '',
+  setujuDataBenar: false,
+};
+
+function validateForm(values) {
+  const errors = {};
+  if (!values.namaCalonSiswa.trim()) errors.namaCalonSiswa = 'Nama lengkap calon siswa wajib diisi.';
+  else if (values.namaCalonSiswa.trim().length < 3) errors.namaCalonSiswa = 'Nama minimal terdiri dari 3 karakter.';
+  if (!values.jenisKelamin) errors.jenisKelamin = 'Pilih jenis kelamin calon siswa.';
+  if (!values.tempatLahir.trim()) errors.tempatLahir = 'Tempat lahir wajib diisi.';
+  if (!values.tanggalLahir) errors.tanggalLahir = 'Tanggal lahir wajib diisi.';
+  if (!values.namaOrangTua.trim()) errors.namaOrangTua = 'Nama orang tua / wali wajib diisi.';
+  const cleanPhone = values.nomorTelepon.replace(/\D/g, '');
+  if (!values.nomorTelepon.trim()) errors.nomorTelepon = 'Nomor telepon / WhatsApp wajib diisi.';
+  else if (cleanPhone.length < 9 || cleanPhone.length > 15) errors.nomorTelepon = 'Masukkan nomor telepon yang valid (9–15 digit).';
+  if (values.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) {
+    errors.email = 'Format email tidak valid.';
+  }
+  if (!values.alamat.trim()) errors.alamat = 'Alamat lengkap wajib diisi.';
+  else if (values.alamat.trim().length < 10) errors.alamat = 'Mohon tuliskan alamat lebih lengkap.';
+  if (!values.setujuDataBenar) errors.setujuDataBenar = 'Centang pernyataan kebenaran data sebelum mengirim.';
+  return errors;
+}
+
+const inputBase =
+  'mt-1.5 w-full rounded-2xl border bg-white px-4 py-2.5 text-sm text-[#1F2A24] placeholder:text-[#1F2A24]/45 focus:outline-none focus:ring-4 transition-colors';
+
+function fieldClass(hasError) {
+  return hasError
+    ? `${inputBase} border-[#F2B81F] focus:border-[#0B3D24] focus:ring-[#F2B81F]/30`
+    : `${inputBase} border-[#14683B]/20 focus:border-[#14683B] focus:ring-[#14683B]/15`;
+}
+
+export default function PpdbPage() {
+  const [info, setInfo] = useState(null);
+  const [infoStatus, setInfoStatus] = useState('loading');
+
+  const [form, setForm] = useState(initialForm);
+  const [errors, setErrors] = useState({});
+  const [submitState, setSubmitState] = useState('idle');
+  const [submitResult, setSubmitResult] = useState(null);
+  const [submitError, setSubmitError] = useState('');
+
+  const loadInfo = useCallback(async () => {
+    setInfoStatus('loading');
+    try {
+      const data = await getPpdbInfo();
+      setInfo(data || null);
+      setInfoStatus('success');
+    } catch {
+      setInfoStatus('error');
+    }
+  }, []);
+
+  useEffect(() => {
+    loadInfo();
+  }, [loadInfo]);
+
+  const handleChange = (event) => {
+    const { name, value, type, checked } = event.target;
+    setForm((prev) => ({ ...prev, [name]: type === 'checkbox' ? checked : value }));
+    if (errors[name]) setErrors((prev) => ({ ...prev, [name]: undefined }));
+  };
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    const validationErrors = validateForm(form);
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors);
+      setSubmitState('idle');
+      return;
+    }
+
+    setErrors({});
+    setSubmitError('');
+    setSubmitState('submitting');
+
+    try {
+      const payload = {
+        ...form,
+        namaCalonSiswa: form.namaCalonSiswa.trim(),
+        tempatLahir: form.tempatLahir.trim(),
+        asalTkRa: form.asalTkRa.trim(),
+        namaOrangTua: form.namaOrangTua.trim(),
+        nomorTelepon: form.nomorTelepon.trim(),
+        email: form.email.trim(),
+        alamat: form.alamat.trim(),
+        catatan: form.catatan.trim(),
+      };
+      const result = await submitPpdbForm(payload);
+      setSubmitResult(result);
+      setSubmitState('success');
+      setForm(initialForm);
+    } catch (err) {
+      setSubmitError(err?.message || 'Gagal mengirim formulir. Silakan coba lagi.');
+      setSubmitState('error');
+    }
+  };
+
+  const persyaratanList = cleanEmptyList(info?.persyaratan);
+  const jadwalList = Array.isArray(info?.jadwalPenting) ? info.jadwalPenting : [];
+  const alurList = Array.isArray(info?.alurPendaftaran) ? info.alurPendaftaran : [];
+
+  return (
+    <div>
+      <OrganicPageHeader
+        title="PPDB / SPMB"
+        subtitle="Informasi Penerimaan Peserta Didik Baru / Sistem Penerimaan Murid Baru SD Muhammadiyah Nurul Ilmi Karangdowo."
+        badge="Pendaftaran Awal Online"
+        breadcrumbs={[{ label: 'PPDB / SPMB' }]}
+      />
+
+      <section className="mx-auto max-w-6xl px-5 py-10 sm:px-6 lg:px-8">
+        {infoStatus === 'loading' && <LoadingState message="Memuat informasi PPDB..." />}
+        {infoStatus === 'error' && (
+          <ErrorState message="Informasi PPDB gagal dimuat." onRetry={loadInfo} />
+        )}
+        {infoStatus === 'success' && !info && (
+          <EmptyState
+            title="Informasi PPDB segera hadir"
+            message="Jadwal, syarat, dan biaya pendaftaran sedang disiapkan."
+          />
+        )}
+
+        {infoStatus === 'success' && info && (
+          <div className="mb-10 space-y-6">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <Card variant="primary" className="p-5">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#D9EFC2]">
+                  Tahun Ajaran
+                </p>
+                <p className="mt-1.5 text-lg font-extrabold text-white">
+                  {displayOrSoon(info.tahunAjaran)}
+                </p>
+              </Card>
+              <Card variant="soft" className="p-5">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#14683B]">
+                  Status
+                </p>
+                <p className="mt-1.5 text-lg font-extrabold text-[#0B3D24]">
+                  {displayOrSoon(info.statusPendaftaran)}
+                </p>
+              </Card>
+              <Card className="p-5">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#14683B]">
+                  Kuota
+                </p>
+                <p className="mt-1.5 text-lg font-extrabold text-[#0B3D24]">
+                  {displayOrSoon(info.kuota)}
+                </p>
+              </Card>
+              <Card className="p-5">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#14683B]">
+                  Biaya Pendaftaran
+                </p>
+                <p className="mt-1.5 text-lg font-extrabold text-[#0B3D24]">
+                  {displayOrSoon(info.biayaPendaftaran)}
+                </p>
+              </Card>
+            </div>
+
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+              <Card>
+                <h2 className="flex items-center gap-2 text-lg font-extrabold text-[#0B3D24]">
+                  <CalendarDays className="h-5 w-5 text-[#14683B]" />
+                  Jadwal Penting
+                </h2>
+                {jadwalList.length > 0 ? (
+                  <ul className="mt-4 divide-y divide-[#14683B]/10 text-sm">
+                    {jadwalList.map((row, idx) => (
+                      <li
+                        key={`${row.tahap}-${idx}`}
+                        className="flex flex-col justify-between gap-1 py-3 sm:flex-row sm:items-center"
+                      >
+                        <span className="font-semibold text-[#1F2A24]">{row.tahap}</span>
+                        <span className="font-bold text-[#14683B]">
+                          {displayOrSoon(row.tanggal)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="mt-4 text-sm text-[#1F2A24]/75">
+                    Jadwal penting segera hadir.
+                  </p>
+                )}
+              </Card>
+
+              <Card>
+                <h2 className="flex items-center gap-2 text-lg font-extrabold text-[#0B3D24]">
+                  <ClipboardList className="h-5 w-5 text-[#14683B]" />
+                  Persyaratan & Alur
+                </h2>
+                <div className="mt-4 space-y-4 text-sm">
+                  <div>
+                    <p className="font-bold text-[#14683B]">Persyaratan:</p>
+                    {persyaratanList.length > 0 ? (
+                      <ul className="mt-1.5 list-disc space-y-1 pl-5 text-[#1F2A24]/85">
+                        {persyaratanList.map((item, idx) => (
+                          <li key={idx}>{item}</li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="mt-1 text-[#1F2A24]/75">Segera hadir.</p>
+                    )}
+                  </div>
+
+                  <div className="space-y-2 border-t border-[#14683B]/10 pt-3">
+                    <p className="font-bold text-[#14683B]">Alur Pendaftaran:</p>
+                    {alurList.length > 0 ? (
+                      alurList.map((step, idx) => (
+                        <div key={`${step.judul}-${idx}`} className="flex items-start gap-3">
+                          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#D9EFC2] text-xs font-extrabold text-[#0B3D24]">
+                            {step.langkah || idx + 1}
+                          </span>
+                          <div>
+                            <p className="font-bold text-[#0B3D24]">{step.judul}</p>
+                            {!isEmptyValue(step.deskripsi) && (
+                              <p className="text-xs text-[#1F2A24]/75">{step.deskripsi}</p>
+                            )}
+                          </div>
+                        </div>
+                      ))
+                    ) : (
+                      <p className="text-[#1F2A24]/75">Segera hadir.</p>
+                    )}
+                  </div>
+                </div>
+              </Card>
+            </div>
+          </div>
+        )}
+
+        {/* Formulir Pendaftaran */}
+        <Card className="p-6 sm:p-8 lg:p-10">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="text-xl font-extrabold text-[#0B3D24] sm:text-2xl">
+                Formulir Pendaftaran PPDB / SPMB
+              </h2>
+              <p className="mt-1 text-sm text-[#1F2A24]/75">
+                Lengkapi data di bawah ini. Dalam mode simulasi, data tersimpan ke menu Data Pendaftar di panel admin.
+              </p>
+            </div>
+            <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#D9EFC2] px-3.5 py-1 text-xs font-bold text-[#0B3D24]">
+              <ShieldCheck className="h-3.5 w-3.5" />
+              Validasi Browser
+            </span>
+          </div>
+
+          {submitState === 'success' && submitResult && (
+            <div
+              role="status"
+              className="mt-6 rounded-[20px] border border-[#2E9E5B]/40 bg-[#D9EFC2]/65 p-5 sm:p-6"
+            >
+              <div className="flex items-start gap-3">
+                <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-[#14683B]" />
+                <div>
+                  <h3 className="text-base font-extrabold text-[#0B3D24]">
+                    Pendaftaran Berhasil Dikirim
+                  </h3>
+                  <p className="mt-1 text-sm text-[#1F2A24]/85">{submitResult.pesan}</p>
+                  {submitResult.kodePendaftaran && (
+                    <p className="mt-2 inline-flex rounded-full bg-white px-3.5 py-1 text-xs font-extrabold text-[#14683B]">
+                      Kode Pendaftaran: {submitResult.kodePendaftaran}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {submitState === 'error' && submitError && (
+            <div
+              role="alert"
+              className="mt-6 flex items-start gap-3 rounded-[20px] border border-[#F2B81F] bg-[#F2B81F]/20 p-4 text-sm text-[#0B3D24]"
+            >
+              <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" />
+              <p className="font-semibold">{submitError}</p>
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+              <div>
+                <label htmlFor="namaCalonSiswa" className="text-sm font-bold text-[#0B3D24]">
+                  Nama Lengkap Calon Siswa <span className="text-[#14683B]">*</span>
+                </label>
+                <input
+                  id="namaCalonSiswa"
+                  name="namaCalonSiswa"
+                  type="text"
+                  value={form.namaCalonSiswa}
+                  onChange={handleChange}
+                  placeholder="Contoh: Ahmad Fauzan"
+                  aria-invalid={Boolean(errors.namaCalonSiswa)}
+                  className={fieldClass(errors.namaCalonSiswa)}
+                />
+                {errors.namaCalonSiswa && (
+                  <p className="mt-1.5 text-xs font-semibold text-[#0B3D24]">
+                    ⚠ {errors.namaCalonSiswa}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label htmlFor="jenisKelamin" className="text-sm font-bold text-[#0B3D24]">
+                  Jenis Kelamin <span className="text-[#14683B]">*</span>
+                </label>
+                <select
+                  id="jenisKelamin"
+                  name="jenisKelamin"
+                  value={form.jenisKelamin}
+                  onChange={handleChange}
+                  aria-invalid={Boolean(errors.jenisKelamin)}
+                  className={fieldClass(errors.jenisKelamin)}
+                >
+                  <option value="">-- Pilih Jenis Kelamin --</option>
+                  <option value="Laki-laki">Laki-laki</option>
+                  <option value="Perempuan">Perempuan</option>
+                </select>
+                {errors.jenisKelamin && (
+                  <p className="mt-1.5 text-xs font-semibold text-[#0B3D24]">
+                    ⚠ {errors.jenisKelamin}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label htmlFor="tempatLahir" className="text-sm font-bold text-[#0B3D24]">
+                  Tempat Lahir <span className="text-[#14683B]">*</span>
+                </label>
+                <input
+                  id="tempatLahir"
+                  name="tempatLahir"
+                  type="text"
+                  value={form.tempatLahir}
+                  onChange={handleChange}
+                  placeholder="Contoh: Klaten"
+                  aria-invalid={Boolean(errors.tempatLahir)}
+                  className={fieldClass(errors.tempatLahir)}
+                />
+                {errors.tempatLahir && (
+                  <p className="mt-1.5 text-xs font-semibold text-[#0B3D24]">
+                    ⚠ {errors.tempatLahir}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label htmlFor="tanggalLahir" className="text-sm font-bold text-[#0B3D24]">
+                  Tanggal Lahir <span className="text-[#14683B]">*</span>
+                </label>
+                <input
+                  id="tanggalLahir"
+                  name="tanggalLahir"
+                  type="date"
+                  value={form.tanggalLahir}
+                  onChange={handleChange}
+                  aria-invalid={Boolean(errors.tanggalLahir)}
+                  className={fieldClass(errors.tanggalLahir)}
+                />
+                {errors.tanggalLahir && (
+                  <p className="mt-1.5 text-xs font-semibold text-[#0B3D24]">
+                    ⚠ {errors.tanggalLahir}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label htmlFor="asalTkRa" className="text-sm font-bold text-[#0B3D24]">
+                  Asal TK / RA (Opsional)
+                </label>
+                <input
+                  id="asalTkRa"
+                  name="asalTkRa"
+                  type="text"
+                  value={form.asalTkRa}
+                  onChange={handleChange}
+                  placeholder="Nama TK / RA sebelumnya"
+                  className={fieldClass(false)}
+                />
+              </div>
+
+              <div>
+                <label htmlFor="namaOrangTua" className="text-sm font-bold text-[#0B3D24]">
+                  Nama Orang Tua / Wali <span className="text-[#14683B]">*</span>
+                </label>
+                <input
+                  id="namaOrangTua"
+                  name="namaOrangTua"
+                  type="text"
+                  value={form.namaOrangTua}
+                  onChange={handleChange}
+                  placeholder="Nama lengkap orang tua / wali"
+                  aria-invalid={Boolean(errors.namaOrangTua)}
+                  className={fieldClass(errors.namaOrangTua)}
+                />
+                {errors.namaOrangTua && (
+                  <p className="mt-1.5 text-xs font-semibold text-[#0B3D24]">
+                    ⚠ {errors.namaOrangTua}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label htmlFor="nomorTelepon" className="text-sm font-bold text-[#0B3D24]">
+                  Nomor Telepon / WhatsApp <span className="text-[#14683B]">*</span>
+                </label>
+                <input
+                  id="nomorTelepon"
+                  name="nomorTelepon"
+                  type="tel"
+                  value={form.nomorTelepon}
+                  onChange={handleChange}
+                  placeholder="Contoh: 081234567890"
+                  aria-invalid={Boolean(errors.nomorTelepon)}
+                  className={fieldClass(errors.nomorTelepon)}
+                />
+                {errors.nomorTelepon && (
+                  <p className="mt-1.5 text-xs font-semibold text-[#0B3D24]">
+                    ⚠ {errors.nomorTelepon}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label htmlFor="email" className="text-sm font-bold text-[#0B3D24]">
+                  Email (Opsional)
+                </label>
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  value={form.email}
+                  onChange={handleChange}
+                  placeholder="nama@contoh.com"
+                  aria-invalid={Boolean(errors.email)}
+                  className={fieldClass(errors.email)}
+                />
+                {errors.email && (
+                  <p className="mt-1.5 text-xs font-semibold text-[#0B3D24]">
+                    ⚠ {errors.email}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="alamat" className="text-sm font-bold text-[#0B3D24]">
+                Alamat Lengkap <span className="text-[#14683B]">*</span>
+              </label>
+              <textarea
+                id="alamat"
+                name="alamat"
+                rows={3}
+                value={form.alamat}
+                onChange={handleChange}
+                placeholder="Dusun, RT/RW, Desa, Kecamatan, Kabupaten"
+                aria-invalid={Boolean(errors.alamat)}
+                className={fieldClass(errors.alamat)}
+              />
+              {errors.alamat && (
+                <p className="mt-1.5 text-xs font-semibold text-[#0B3D24]">
+                  ⚠ {errors.alamat}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <label htmlFor="catatan" className="text-sm font-bold text-[#0B3D24]">
+                Catatan Tambahan (Opsional)
+              </label>
+              <textarea
+                id="catatan"
+                name="catatan"
+                rows={2}
+                value={form.catatan}
+                onChange={handleChange}
+                placeholder="Pertanyaan atau informasi tambahan untuk panitia"
+                className={fieldClass(false)}
+              />
+            </div>
+
+            <div>
+              <label className="flex items-start gap-2.5 text-sm text-[#1F2A24]/90 cursor-pointer">
+                <input
+                  type="checkbox"
+                  name="setujuDataBenar"
+                  checked={form.setujuDataBenar}
+                  onChange={handleChange}
+                  className="mt-1 h-4 w-4 rounded accent-[#14683B]"
+                />
+                <span>
+                  Saya menyatakan data yang diisi di atas adalah benar untuk keperluan pendaftaran awal.
+                </span>
+              </label>
+              {errors.setujuDataBenar && (
+                <p className="mt-1.5 text-xs font-semibold text-[#0B3D24]">
+                  ⚠ {errors.setujuDataBenar}
+                </p>
+              )}
+            </div>
+
+            <div className="pt-2">
+              <Button
+                type="submit"
+                variant="primary"
+                size="lg"
+                disabled={submitState === 'submitting'}
+              >
+                {submitState === 'submitting' ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Mengirim Data...
+                  </>
+                ) : (
+                  <>
+                    <Send className="h-4 w-4" />
+                    Kirim Pendaftaran
+                  </>
+                )}
+              </Button>
+            </div>
+          </form>
+        </Card>
+      </section>
+    </div>
+  );
+}

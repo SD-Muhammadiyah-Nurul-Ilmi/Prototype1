@@ -1,0 +1,137 @@
+import { Link } from 'react-router-dom';
+import { Mail, MapPin, ShieldCheck } from 'lucide-react';
+import { useSite } from './SiteProvider';
+import { isEmptyValue } from '../utils/helpers';
+
+const quickLinks = [
+  { label: 'Profil Sekolah', to: '/profil' },
+  { label: 'Guru dan Staf', to: '/guru-staf' },
+  { label: 'Fasilitas', to: '/fasilitas' },
+  { label: 'Program', to: '/program' },
+  { label: 'Ekstrakurikuler', to: '/ekstrakurikuler' },
+  { label: 'Prestasi', to: '/prestasi' },
+  { label: 'Berita', to: '/berita' },
+  { label: 'Galeri', to: '/galeri' },
+  { label: 'PPDB / SPMB', to: '/ppdb' },
+  { label: 'Unduhan', to: '/unduhan' },
+  { label: 'Kontak', to: '/kontak' },
+];
+
+export default function Footer() {
+  const { siteInfo } = useSite();
+  const year = new Date().getFullYear();
+
+  return (
+    <footer className="mt-16 bg-[#0B3D24] text-[#F4F9EC]">
+      <div className="mx-auto max-w-6xl px-5 py-12 sm:px-6 lg:px-8 lg:py-14">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-[1.25fr_1fr_1fr]">
+          {/* Identitas Sekolah */}
+          <div>
+            <div className="flex items-center gap-3">
+              {siteInfo.logo && (
+                <img
+                  src={siteInfo.logo}
+                  alt={`Logo ${siteInfo.nama}`}
+                  className="h-10 w-10 rounded-full object-contain bg-white p-0.5"
+                />
+              )}
+              <p className="text-lg font-extrabold tracking-tight text-white">
+                {siteInfo.nama}
+              </p>
+            </div>
+            <p className="mt-2.5 max-w-sm text-sm leading-relaxed text-[#D9EFC2]/90">
+              {siteInfo.deskripsiHero}
+            </p>
+
+            <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-[#D9EFC2]">
+              <ShieldCheck className="h-4 w-4 text-[#F2B81F]" />
+              <span>
+                NPSN {siteInfo.npsn} · {siteInfo.status} · Akreditasi {siteInfo.akreditasi}
+              </span>
+            </div>
+
+            <div className="mt-5 space-y-2.5 text-sm text-[#F4F9EC]/85">
+              <p className="flex items-start gap-2.5">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#F2B81F]" />
+                <span>{siteInfo.alamat}</span>
+              </p>
+              <p className="flex items-center gap-2.5 break-all">
+                <Mail className="h-4 w-4 shrink-0 text-[#F2B81F]" />
+                <a
+                  href={`mailto:${siteInfo.email}`}
+                  className="hover:text-white hover:underline"
+                >
+                  {siteInfo.email}
+                </a>
+              </p>
+            </div>
+          </div>
+
+          {/* Tautan Cepat */}
+          <div>
+            <h2 className="text-sm font-extrabold uppercase tracking-wider text-[#F2B81F]">
+              Jelajahi
+            </h2>
+            <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm">
+              {quickLinks.map((link) => (
+                <li key={link.to}>
+                  <Link
+                    to={link.to}
+                    className="text-[#F4F9EC]/85 transition-colors hover:text-white hover:underline"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Media Sosial & Info */}
+          <div>
+            <h2 className="text-sm font-extrabold uppercase tracking-wider text-[#F2B81F]">
+              Ikuti Kami
+            </h2>
+            <ul className="mt-4 space-y-2.5 text-sm text-[#F4F9EC]/90">
+              {!isEmptyValue(siteInfo.sosialMedia?.instagram) && (
+                <li>
+                  <span className="font-bold text-white">Instagram:</span> @
+                  {siteInfo.sosialMedia.instagram}
+                </li>
+              )}
+              {!isEmptyValue(siteInfo.sosialMedia?.tiktok) && (
+                <li>
+                  <span className="font-bold text-white">TikTok:</span> @
+                  {siteInfo.sosialMedia.tiktok}
+                </li>
+              )}
+              {!isEmptyValue(siteInfo.sosialMedia?.youtube) && (
+                <li>
+                  <span className="font-bold text-white">YouTube:</span>{' '}
+                  {siteInfo.sosialMedia.youtube}
+                </li>
+              )}
+              {!isEmptyValue(siteInfo.sosialMedia?.facebook) && (
+                <li>
+                  <span className="font-bold text-white">Facebook:</span>{' '}
+                  {siteInfo.sosialMedia.facebook}
+                </li>
+              )}
+            </ul>
+            {!isEmptyValue(siteInfo.whatsapp) && (
+              <p className="mt-5 text-xs text-[#D9EFC2]/85">
+                WhatsApp: {siteInfo.whatsapp}
+              </p>
+            )}
+          </div>
+        </div>
+
+        <div className="mt-10 flex flex-col items-start justify-between gap-2 border-t border-white/15 pt-6 text-xs text-[#D9EFC2]/80 sm:flex-row sm:items-center">
+          <p>
+            © {year} {siteInfo.nama} {siteInfo.kecamatan}. Hak cipta dilindungi.
+          </p>
+          <p>Berdiri sejak {siteInfo.tahunBerdiri}</p>
+        </div>
+      </div>
+    </footer>
+  );
+}

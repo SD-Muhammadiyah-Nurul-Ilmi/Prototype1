@@ -1,0 +1,43 @@
+export const schoolInfo = {
+  nama: 'SD Muhammadiyah Nurul Ilmi',
+  namaSingkat: 'SD Muh Nurul Ilmi',
+  kecamatan: 'Karangdowo, Klaten',
+  logo: null,
+  taglineHero: 'Tumbuh Islami, Raih Prestasi',
+  deskripsiHero:
+    'Sekolah dasar Islami di Karangdowo, Klaten, tempat anak belajar, berkarya, dan berakhlak baik.',
+  npsn: '69859370',
+  status: 'Swasta',
+  akreditasi: 'B',
+  tahunBerdiri: 2014,
+  alamat: 'Kali Tengan 001/001, Karangdowo, Karangdowo, Klaten',
+  email: 'sdmuhammadiyahnuril@gmail.com',
+  whatsapp: '',
+  telepon: '',
+  jamOperasional: '',
+  koordinatPeta: '',
+  urlPetaEmbed: '',
+  sosialMedia: {
+    instagram: 'sdmuhnuril',
+    tiktok: 'sdmuhnuril',
+    youtube: 'sdmuhnuril',
+    facebook: 'Muh Nurul Ilmi',
+  },
+  profil: {
+    sambutanKepalaSekolah: {
+      nama: '',
+      jabatan: 'Kepala Sekolah',
+      foto: null,
+      pesan: '',
+    },
+    sejarah: '',
+    visi: '',
+    misi: [],
+    tujuan: [],
+    nilaiSekolah: [
+      { judul: 'Islami', keterangan: '' },
+      { judul: 'Mandiri', keterangan: '' },
+      { judul: 'Berprestasi', keterangan: '' },
+    ],
+  },
+};
