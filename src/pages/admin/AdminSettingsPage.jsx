@@ -87,6 +87,14 @@ export default function AdminSettingsPage() {
           helperText="Tampil di header dan footer. Disarankan gambar persegi transparan."
         />
 
+        <ImageInput
+          label="Foto Gedung / Hero Beranda"
+          value={settings.fotoGedung || null}
+          onChange={(val) => setField('fotoGedung', val)}
+          maxWidth={1280}
+          helperText="Tampil di bagian hero beranda dan dokumentasi gedung sekolah. Disarankan rasio lanskap 16:10."
+        />
+
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div>
             <label className="text-sm font-bold text-[#0B3D24]">Nama Sekolah</label>

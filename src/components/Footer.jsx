@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
-import { Mail, MapPin, ShieldCheck } from 'lucide-react';
+import { ExternalLink, Mail, MapPin, MessageCircle, ShieldCheck } from 'lucide-react';
 import { useSite } from './SiteProvider';
-import { isEmptyValue } from '../utils/helpers';
+import { buildSocialUrl, buildWhatsAppUrl, isEmptyValue } from '../utils/helpers';
 
 const quickLinks = [
   { label: 'Profil Sekolah', to: '/profil' },
@@ -20,6 +20,13 @@ const quickLinks = [
 export default function Footer() {
   const { siteInfo } = useSite();
   const year = new Date().getFullYear();
+  const waUrl = buildWhatsAppUrl(
+    siteInfo.whatsapp,
+    `Assalamu’alaikum, saya ingin bertanya tentang ${siteInfo.nama} ${siteInfo.kecamatan}.`
+  );
+  const instagramUrl = buildSocialUrl('instagram', siteInfo.sosialMedia?.instagram);
+  const tiktokUrl = buildSocialUrl('tiktok', siteInfo.sosialMedia?.tiktok);
+  const youtubeUrl = buildSocialUrl('youtube', siteInfo.sosialMedia?.youtube);
 
   return (
     <footer className="mt-16 bg-[#0B3D24] text-[#F4F9EC]">
@@ -94,20 +101,56 @@ export default function Footer() {
             <ul className="mt-4 space-y-2.5 text-sm text-[#F4F9EC]/90">
               {!isEmptyValue(siteInfo.sosialMedia?.instagram) && (
                 <li>
-                  <span className="font-bold text-white">Instagram:</span> @
-                  {siteInfo.sosialMedia.instagram}
+                  <span className="font-bold text-white">Instagram:</span>{' '}
+                  {instagramUrl ? (
+                    <a
+                      href={instagramUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 underline decoration-white/40 underline-offset-2 hover:text-white hover:decoration-white"
+                    >
+                      <span>@{siteInfo.sosialMedia.instagram}</span>
+                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                    </a>
+                  ) : (
+                    `@${siteInfo.sosialMedia.instagram}`
+                  )}
                 </li>
               )}
               {!isEmptyValue(siteInfo.sosialMedia?.tiktok) && (
                 <li>
-                  <span className="font-bold text-white">TikTok:</span> @
-                  {siteInfo.sosialMedia.tiktok}
+                  <span className="font-bold text-white">TikTok:</span>{' '}
+                  {tiktokUrl ? (
+                    <a
+                      href={tiktokUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 underline decoration-white/40 underline-offset-2 hover:text-white hover:decoration-white"
+                    >
+                      <span>@{siteInfo.sosialMedia.tiktok}</span>
+                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                    </a>
+                  ) : (
+                    `@${siteInfo.sosialMedia.tiktok}`
+                  )}
                 </li>
               )}
               {!isEmptyValue(siteInfo.sosialMedia?.youtube) && (
                 <li>
                   <span className="font-bold text-white">YouTube:</span>{' '}
-                  {siteInfo.sosialMedia.youtube}
+                  {youtubeUrl ? (
+                    <a
+                      href={youtubeUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 underline decoration-white/40 underline-offset-2 hover:text-white hover:decoration-white"
+                    >
+                      <span>{siteInfo.sosialMedia.youtube}</span>
+                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                    </a>
+                  ) : (
+                    siteInfo.sosialMedia.youtube
+                  )}
                 </li>
               )}
               {!isEmptyValue(siteInfo.sosialMedia?.facebook) && (
@@ -118,8 +161,20 @@ export default function Footer() {
               )}
             </ul>
             {!isEmptyValue(siteInfo.whatsapp) && (
-              <p className="mt-5 text-xs text-[#D9EFC2]/85">
-                WhatsApp: {siteInfo.whatsapp}
+              <p className="mt-5 text-xs text-[#D9EFC2]/90">
+                {waUrl ? (
+                  <a
+                    href={waUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 font-semibold underline decoration-[#D9EFC2]/50 underline-offset-2 hover:text-white"
+                  >
+                    <MessageCircle className="h-3.5 w-3.5 text-[#F2B81F]" aria-hidden="true" />
+                    <span>WhatsApp: {siteInfo.whatsapp}</span>
+                  </a>
+                ) : (
+                  `WhatsApp: ${siteInfo.whatsapp}`
+                )}
               </p>
             )}
           </div>

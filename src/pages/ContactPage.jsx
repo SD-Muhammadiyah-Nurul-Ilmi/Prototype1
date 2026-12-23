@@ -3,6 +3,7 @@ import {
   AlertCircle,
   CheckCircle2,
   Clock,
+  ExternalLink,
   Loader2,
   Mail,
   MapPin,
@@ -15,7 +16,7 @@ import Card from '../components/Card';
 import Button from '../components/Button';
 import { useSite } from '../components/SiteProvider';
 import { submitContactForm } from '../services/contactService';
-import { isEmptyValue } from '../utils/helpers';
+import { buildSocialUrl, buildWhatsAppUrl, isEmptyValue } from '../utils/helpers';
 
 const initialForm = {
   nama: '',
@@ -102,6 +103,13 @@ export default function ContactPage() {
   const hasEmbedMap =
     !isEmptyValue(siteInfo.urlPetaEmbed) &&
     siteInfo.urlPetaEmbed.startsWith('https://');
+  const waUrl = buildWhatsAppUrl(
+    siteInfo.whatsapp,
+    `Assalamu’alaikum, saya ingin bertanya tentang ${siteInfo.nama} ${siteInfo.kecamatan}.`
+  );
+  const instagramUrl = buildSocialUrl('instagram', siteInfo.sosialMedia?.instagram);
+  const tiktokUrl = buildSocialUrl('tiktok', siteInfo.sosialMedia?.tiktok);
+  const youtubeUrl = buildSocialUrl('youtube', siteInfo.sosialMedia?.youtube);
 
   return (
     <div>
@@ -141,7 +149,19 @@ export default function ContactPage() {
                     <MessageCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#F2B81F]" />
                     <div>
                       <p className="font-bold text-white">WhatsApp</p>
-                      <p className="mt-0.5">{siteInfo.whatsapp}</p>
+                      {waUrl ? (
+                        <a
+                          href={waUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-0.5 inline-flex items-center gap-1.5 underline hover:text-[#D9EFC2]"
+                        >
+                          <span>{siteInfo.whatsapp}</span>
+                          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                        </a>
+                      ) : (
+                        <p className="mt-0.5">{siteInfo.whatsapp}</p>
+                      )}
                     </div>
                   </li>
                 )}
@@ -168,23 +188,59 @@ export default function ContactPage() {
 
             <Card variant="soft">
               <h2 className="text-base font-extrabold text-[#0B3D24]">Media Sosial</h2>
-              <ul className="mt-3 space-y-1.5 text-sm text-[#1F2A24]/90">
+              <ul className="mt-3 space-y-2 text-sm text-[#1F2A24]/90">
                 {!isEmptyValue(siteInfo.sosialMedia?.instagram) && (
                   <li>
-                    <span className="font-bold text-[#0B3D24]">Instagram:</span> @
-                    {siteInfo.sosialMedia.instagram}
+                    <span className="font-bold text-[#0B3D24]">Instagram:</span>{' '}
+                    {instagramUrl ? (
+                      <a
+                        href={instagramUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 font-semibold text-[#14683B] underline underline-offset-2 hover:text-[#0B3D24]"
+                      >
+                        <span>@{siteInfo.sosialMedia.instagram}</span>
+                        <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                      </a>
+                    ) : (
+                      `@${siteInfo.sosialMedia.instagram}`
+                    )}
                   </li>
                 )}
                 {!isEmptyValue(siteInfo.sosialMedia?.tiktok) && (
                   <li>
-                    <span className="font-bold text-[#0B3D24]">TikTok:</span> @
-                    {siteInfo.sosialMedia.tiktok}
+                    <span className="font-bold text-[#0B3D24]">TikTok:</span>{' '}
+                    {tiktokUrl ? (
+                      <a
+                        href={tiktokUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 font-semibold text-[#14683B] underline underline-offset-2 hover:text-[#0B3D24]"
+                      >
+                        <span>@{siteInfo.sosialMedia.tiktok}</span>
+                        <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                      </a>
+                    ) : (
+                      `@${siteInfo.sosialMedia.tiktok}`
+                    )}
                   </li>
                 )}
                 {!isEmptyValue(siteInfo.sosialMedia?.youtube) && (
                   <li>
                     <span className="font-bold text-[#0B3D24]">YouTube:</span>{' '}
-                    {siteInfo.sosialMedia.youtube}
+                    {youtubeUrl ? (
+                      <a
+                        href={youtubeUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 font-semibold text-[#14683B] underline underline-offset-2 hover:text-[#0B3D24]"
+                      >
+                        <span>{siteInfo.sosialMedia.youtube}</span>
+                        <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                      </a>
+                    ) : (
+                      siteInfo.sosialMedia.youtube
+                    )}
                   </li>
                 )}
                 {!isEmptyValue(siteInfo.sosialMedia?.facebook) && (

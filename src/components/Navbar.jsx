@@ -26,6 +26,7 @@ const navItems = [
   },
   { label: 'Berita', to: '/berita' },
   { label: 'Galeri', to: '/galeri' },
+  { label: 'PPDB', to: '/ppdb' },
   { label: 'Kontak', to: '/kontak' },
 ];
 

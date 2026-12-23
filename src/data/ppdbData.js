@@ -8,7 +8,7 @@ export const ppdbData = {
   alurPendaftaran: [],
   kontakPanitia: {
     nama: '',
-    whatsapp: '',
+    whatsapp: '6281542450268',
     email: 'sdmuhammadiyahnuril@gmail.com',
   },
 };

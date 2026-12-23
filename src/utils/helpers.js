@@ -54,3 +54,33 @@ export function formatDateId(dateStr) {
     year: 'numeric',
   });
 }
+
+/**
+ * Membangun URL WhatsApp wa.me dari nomor telepon.
+ */
+export function buildWhatsAppUrl(number, message = '') {
+  const digits = String(number || '').replace(/\D/g, '');
+  if (digits.length < 9) return null;
+  const base = `https://wa.me/${digits}`;
+  return message ? `${base}?text=${encodeURIComponent(message)}` : base;
+}
+
+/**
+ * Membangun URL media sosial resmi dari handle atau URL penuh.
+ */
+export function buildSocialUrl(platform, value) {
+  if (isEmptyValue(value)) return null;
+  const raw = String(value).trim();
+  if (/^https?:\/\//i.test(raw)) return raw;
+  const handle = raw.replace(/^@/, '');
+  switch (platform) {
+    case 'instagram':
+      return `https://www.instagram.com/${handle}/`;
+    case 'tiktok':
+      return `https://www.tiktok.com/@${handle}`;
+    case 'youtube':
+      return `https://www.youtube.com/@${handle}`;
+    default:
+      return null;
+  }
+}

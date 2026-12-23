@@ -3,14 +3,76 @@ import { teachersData } from '../data/teachersData';
 import { facilitiesData } from '../data/facilitiesData';
 import { apiRequest, isApiConfigured, simulateDelay } from './apiClient';
 import { readStorage, STORAGE_KEYS, writeStorage } from './storageClient';
-import { generateId } from '../utils/helpers';
+import { generateId, isEmptyValue } from '../utils/helpers';
+
+const TEACHERS_SEED_KEY = 'sdmni_teachers_seed_v2';
+
+function ensureSeededTeachers() {
+  const stored = readStorage(STORAGE_KEYS.TEACHERS, null);
+  let seeded = false;
+  try {
+    seeded = window.localStorage.getItem(TEACHERS_SEED_KEY) === '1';
+  } catch {
+    seeded = false;
+  }
+
+  if (!Array.isArray(stored) || stored.length === 0) {
+    const initial = structuredClone(teachersData);
+    try {
+      window.localStorage.setItem(TEACHERS_SEED_KEY, '1');
+      writeStorage(STORAGE_KEYS.TEACHERS, initial);
+    } catch {
+      // Abaikan jika localStorage tidak tersedia
+    }
+    return initial;
+  }
+
+  if (!seeded) {
+    const existingIds = new Set(stored.map((item) => item.id));
+    const existingNames = new Set(
+      stored.map((item) => `${item.nama || ''}`.trim().toLowerCase())
+    );
+    const missing = teachersData.filter(
+      (item) =>
+        !existingIds.has(item.id) &&
+        !existingNames.has(item.nama.trim().toLowerCase())
+    );
+    const merged = [...missing, ...stored];
+    try {
+      window.localStorage.setItem(TEACHERS_SEED_KEY, '1');
+      writeStorage(STORAGE_KEYS.TEACHERS, merged);
+    } catch {
+      // Abaikan jika localStorage tidak tersedia
+    }
+    return merged;
+  }
+
+  return stored;
+}
 
 export async function getSchoolProfile() {
   if (isApiConfigured) {
     return apiRequest('/sekolah/profil');
   }
   await simulateDelay(120);
-  return readStorage(STORAGE_KEYS.SCHOOL_PROFILE, schoolInfo);
+  const stored = readStorage(STORAGE_KEYS.SCHOOL_PROFILE, schoolInfo);
+  if (!stored) return structuredClone(schoolInfo);
+  return {
+    ...schoolInfo,
+    ...stored,
+    whatsapp: isEmptyValue(stored.whatsapp) ? schoolInfo.whatsapp : stored.whatsapp,
+    urlPetaEmbed: isEmptyValue(stored.urlPetaEmbed)
+      ? schoolInfo.urlPetaEmbed
+      : stored.urlPetaEmbed,
+    sosialMedia: {
+      ...schoolInfo.sosialMedia,
+      ...(stored.sosialMedia || {}),
+    },
+    profil: {
+      ...schoolInfo.profil,
+      ...(stored.profil || {}),
+    },
+  };
 }
 
 export async function saveSchoolProfile(nextProfile) {
@@ -31,7 +93,7 @@ export async function getTeachers() {
     return apiRequest('/guru-staf');
   }
   await simulateDelay(120);
-  return readStorage(STORAGE_KEYS.TEACHERS, teachersData);
+  return ensureSeededTeachers();
 }
 
 export async function createTeacher(payload) {

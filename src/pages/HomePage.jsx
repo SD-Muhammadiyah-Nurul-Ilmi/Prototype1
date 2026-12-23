@@ -1,15 +1,12 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, BookOpen, Calendar, Sparkles } from 'lucide-react';
+import { ArrowRight, Calendar, UserRound } from 'lucide-react';
 import Button from '../components/Button';
-import Card from '../components/Card';
-import SchoolIllustration from '../components/SchoolIllustration';
-import { EmptyState, ErrorState, LoadingState } from '../components/StatusState';
+import PhotoPlaceholder from '../components/PhotoPlaceholder';
 import { useSite } from '../components/SiteProvider';
 import { getExtracurriculars } from '../services/academicService';
 import { getNewsList } from '../services/contentService';
-import { getPpdbInfo } from '../services/ppdbService';
-import { formatDateId, isEmptyValue } from '../utils/helpers';
+import { displayOrSoon, formatDateId, isEmptyValue } from '../utils/helpers';
 
 export default function HomePage() {
   const { siteInfo } = useSite();
@@ -17,7 +14,6 @@ export default function HomePage() {
   const [ekskulStatus, setEkskulStatus] = useState('loading');
   const [news, setNews] = useState([]);
   const [newsStatus, setNewsStatus] = useState('loading');
-  const [ppdbInfo, setPpdbInfo] = useState(null);
 
   const loadEkskul = useCallback(async () => {
     setEkskulStatus('loading');
@@ -44,244 +40,349 @@ export default function HomePage() {
   useEffect(() => {
     loadEkskul();
     loadNews();
-    getPpdbInfo().then(setPpdbInfo).catch(() => {});
   }, [loadEkskul, loadNews]);
 
+  const sambutan = siteInfo?.profil?.sambutanKepalaSekolah;
+
+  const calistung = useMemo(
+    () =>
+      ekskul.find((item) => item.id === 'calistung' || item.unggulan) || {
+        nama: 'Calistung',
+        deskripsi:
+          'Program unggulan SD Muhammadiyah Nurul Ilmi untuk mendampingi siswa menguasai kemampuan membaca, menulis, dan berhitung.',
+      },
+    [ekskul]
+  );
+
+  const otherEkskul = useMemo(
+    () =>
+      ekskul.filter(
+        (item) => item.id !== calistung.id && item.nama !== calistung.nama
+      ),
+    [ekskul, calistung]
+  );
+
+  const heroPhoto = siteInfo?.fotoGedung || siteInfo?.fotoHero || null;
+
   return (
-    <div>
-      {/* Hero Section (Faithful to attached screenshot) */}
-      <section className="mx-auto max-w-6xl px-5 pb-8 pt-8 sm:px-6 sm:pb-12 sm:pt-10 lg:px-8 lg:pt-12">
-        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[1.06fr_0.94fr] lg:gap-12">
+    <div className="divide-y divide-[#14683B]/10">
+      {/* 1. Hero: Teks ringkas + tempat foto asli gedung/kegiatan */}
+      <section className="mx-auto max-w-6xl px-5 pb-10 pt-8 sm:px-6 sm:pb-12 sm:pt-12 lg:px-8">
+        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12">
           <div className="max-w-xl">
-            <h1 className="font-hero text-[38px] leading-[1.24] text-[#14683B] sm:text-[50px] lg:text-[58px]">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#14683B]">
+              {siteInfo.kecamatan}
+            </p>
+            <h1 className="mt-2.5 text-[32px] font-extrabold leading-[1.18] tracking-tight text-[#0B3D24] sm:text-[42px] lg:text-[48px]">
               {siteInfo.taglineHero}
             </h1>
-
-            <p className="mt-5 max-w-md text-[15px] leading-relaxed text-[#1F2A24] sm:text-[17px]">
+            <p className="mt-4 max-w-md text-[15px] leading-relaxed text-[#1F2A24]/85 sm:text-[16px]">
               {siteInfo.deskripsiHero}
             </p>
 
-            <div className="mt-7 flex flex-wrap items-center gap-3.5">
-              <Button to="/ppdb" variant="primary" size="lg">
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <Button to="/ppdb" variant="primary" size="md" className="rounded-lg">
                 Daftar PPDB
               </Button>
-              <Button to="/profil" variant="outline" size="lg">
-                Kenali Sekolah
+              <Button to="/profil" variant="outline" size="md" className="rounded-lg">
+                Profil Sekolah
               </Button>
             </div>
           </div>
 
-          <div className="mx-auto w-full max-w-[420px] lg:max-w-[500px] lg:justify-self-end">
-            <SchoolIllustration />
+          <div className="overflow-hidden rounded-xl border border-[#14683B]/15 bg-white">
+            {heroPhoto ? (
+              <img
+                src={heroPhoto}
+                alt={`Gedung dan kegiatan ${siteInfo.nama}`}
+                className="aspect-[16/10] w-full object-cover"
+              />
+            ) : (
+              <PhotoPlaceholder
+                variant="gedung"
+                title="Foto Gedung atau Kegiatan Sekolah"
+                caption={`${siteInfo.nama} · ${siteInfo.kecamatan}`}
+              />
+            )}
           </div>
         </div>
 
-        {/* 3 Signature Highlight Cards */}
-        <div className="mt-10 grid grid-cols-1 gap-5 md:mt-14 md:grid-cols-3">
-          <Link
-            to="/ekstrakurikuler"
-            className="block h-full focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#14683B]/30 rounded-[20px]"
-          >
-            <Card variant="primary" hover className="h-full">
-              <h2 className="text-[19px] font-extrabold text-white">Ekstrakurikuler</h2>
-              <p className="mt-2.5 text-[14px] leading-relaxed text-white/92">
-                {ekskul.length > 0
-                  ? ekskul
-                      .map((e) => (e.nama === 'Hizbul Wathan' ? 'HW' : e.nama))
-                      .join(', ')
-                  : 'Tahfidz, Kaligrafi, Menari, Calistung, Bahasa Inggris, Tapak Suci, HW'}
-              </p>
-            </Card>
-          </Link>
+        {/* 2. Satu baris fakta ringkas */}
+        <dl className="mt-10 grid grid-cols-1 divide-y divide-[#14683B]/12 border-y border-[#14683B]/15 py-3 text-sm sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          <div className="flex items-center justify-between py-2 sm:justify-start sm:gap-3 sm:px-4 sm:first:pl-0">
+            <dt className="text-[#1F2A24]/70">Tahun Berdiri</dt>
+            <dd className="font-extrabold text-[#0B3D24]">{siteInfo.tahunBerdiri}</dd>
+          </div>
+          <div className="flex items-center justify-between py-2 sm:justify-start sm:gap-3 sm:px-4">
+            <dt className="text-[#1F2A24]/70">Akreditasi</dt>
+            <dd className="font-extrabold text-[#0B3D24]">{siteInfo.akreditasi}</dd>
+          </div>
+          <div className="flex items-center justify-between py-2 sm:justify-start sm:gap-3 sm:px-4">
+            <dt className="text-[#1F2A24]/70">NPSN</dt>
+            <dd className="font-extrabold text-[#0B3D24]">{siteInfo.npsn}</dd>
+          </div>
+        </dl>
+      </section>
 
-          <Link
-            to="/profil"
-            className="block h-full focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#2E9E5B]/30 rounded-[20px]"
-          >
-            <Card variant="soft" hover className="h-full">
-              <h2 className="text-[19px] font-extrabold text-[#0B3D24]">Sekilas Sekolah</h2>
-              <p className="mt-2.5 text-[14px] leading-relaxed text-[#1F2A24]/90">
-                Berdiri {siteInfo.tahunBerdiri} · Akreditasi {siteInfo.akreditasi} · NPSN {siteInfo.npsn}
-              </p>
-            </Card>
-          </Link>
+      {/* 3. Sambutan Kepala Sekolah */}
+      <section className="mx-auto max-w-6xl px-5 py-10 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-[auto_1fr] md:items-start md:gap-8">
+          <div className="shrink-0">
+            {sambutan?.foto ? (
+              <img
+                src={sambutan.foto}
+                alt={displayOrSoon(sambutan.nama, 'Kepala Sekolah')}
+                className="aspect-[4/5] w-40 rounded-xl border border-[#14683B]/15 object-cover object-top sm:w-48 md:w-56"
+              />
+            ) : (
+              <div className="flex aspect-[4/5] w-40 items-center justify-center rounded-xl border border-[#14683B]/15 bg-[#EAF4DE] text-[#14683B] sm:w-48 md:w-56">
+                <UserRound className="h-14 w-14" aria-hidden="true" />
+              </div>
+            )}
+          </div>
 
-          <Link
-            to="/kontak"
-            className="block h-full focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#14683B]/20 rounded-[20px]"
-          >
-            <Card variant="white" hover className="h-full">
-              <h2 className="text-[19px] font-extrabold text-[#0B3D24]">Ikuti Kami</h2>
-              <p className="mt-2.5 text-[14px] leading-relaxed text-[#1F2A24]/90">
-                Instagram, TikTok, YouTube: {siteInfo.sosialMedia?.instagram}
-                <br />
-                Facebook: {siteInfo.sosialMedia?.facebook}
+          <div>
+            <div className="flex items-center gap-2.5">
+              <span className="h-4 w-1 rounded-full bg-[#F2B81F]" aria-hidden="true" />
+              <h2 className="text-xl font-extrabold text-[#0B3D24] sm:text-2xl">
+                Sambutan Kepala Sekolah
+              </h2>
+            </div>
+            <p className="mt-3 max-w-3xl whitespace-pre-line text-sm leading-relaxed text-[#1F2A24]/85 sm:text-[15px]">
+              {isEmptyValue(sambutan?.pesan) ? 'Segera hadir' : sambutan.pesan}
+            </p>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#14683B]/10 pt-3">
+              <p className="text-xs font-bold text-[#14683B]">
+                {!isEmptyValue(sambutan?.nama) ? `${sambutan.nama} · ` : ''}
+                {displayOrSoon(sambutan?.jabatan, 'Kepala Sekolah')}
               </p>
-            </Card>
-          </Link>
+              <Link
+                to="/profil"
+                className="inline-flex items-center gap-1.5 text-sm font-bold text-[#14683B] hover:text-[#0B3D24] hover:underline"
+              >
+                <span>Profil sekolah</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* Ekstrakurikuler Pilihan */}
-      <section className="mx-auto max-w-6xl px-5 py-12 sm:px-6 lg:px-8">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#D9EFC2] px-3.5 py-1 text-xs font-bold text-[#0B3D24]">
-              <Sparkles className="h-3.5 w-3.5 text-[#14683B]" />
-              Wadah Bakat & Minat
-            </span>
-            <h2 className="mt-2.5 text-2xl font-extrabold text-[#0B3D24] sm:text-3xl">
-              Program Ekstrakurikuler
+      {/* 4. Calistung (Unggulan) & Daftar Ekskul Lain */}
+      <section className="mx-auto max-w-6xl px-5 py-10 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 overflow-hidden rounded-xl border border-[#14683B]/15 bg-white md:grid-cols-[0.95fr_1.05fr]">
+          <div className="border-b border-[#14683B]/10 md:border-b-0 md:border-r">
+            {calistung.foto ? (
+              <img
+                src={calistung.foto}
+                alt="Kegiatan Calistung"
+                className="h-full min-h-[220px] w-full object-cover"
+              />
+            ) : (
+              <PhotoPlaceholder
+                variant="kegiatan"
+                title="Foto Kegiatan Calistung"
+                caption="Membaca, menulis, dan berhitung"
+                className="h-full min-h-[220px]"
+              />
+            )}
+          </div>
+
+          <div className="flex flex-col justify-center p-6 sm:p-8">
+            <div className="flex items-center gap-2">
+              <span className="h-2 w-2 rounded-full bg-[#F2B81F]" aria-hidden="true" />
+              <p className="text-xs font-bold uppercase tracking-wider text-[#14683B]">
+                Kegiatan Unggulan
+              </p>
+            </div>
+            <h2 className="mt-2 text-2xl font-extrabold text-[#0B3D24]">
+              {calistung.nama}
             </h2>
-            <p className="mt-1.5 max-w-xl text-sm text-[#1F2A24]/80 sm:text-[15px]">
-              Beragam kegiatan untuk menumbuhkan akhlak, kreativitas, dan kemandirian siswa sejak dini.
+            <p className="mt-2.5 text-sm leading-relaxed text-[#1F2A24]/85 sm:text-[15px]">
+              {displayOrSoon(calistung.deskripsi)}
+            </p>
+            <div className="mt-5">
+              <Link
+                to="/ekstrakurikuler"
+                className="inline-flex items-center gap-1.5 text-sm font-bold text-[#14683B] hover:text-[#0B3D24] hover:underline"
+              >
+                <span>Lihat detail ekstrakurikuler</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        {/* Ekskul lain: daftar sederhana tanpa pengulangan */}
+        {ekskulStatus === 'success' && otherEkskul.length > 0 && (
+          <div className="mt-8">
+            <h3 className="text-base font-extrabold text-[#0B3D24]">
+              Ekstrakurikuler Lainnya
+            </h3>
+            <ul className="mt-3 grid grid-cols-1 divide-y divide-[#14683B]/10 border-y border-[#14683B]/12 sm:grid-cols-2 sm:gap-x-8 md:grid-cols-3">
+              {otherEkskul.map((item) => (
+                <li
+                  key={item.id}
+                  className="flex items-center justify-between py-3 text-sm"
+                >
+                  <span className="font-bold text-[#0B3D24]">{item.nama}</span>
+                  {!isEmptyValue(item.kategori) && (
+                    <span className="text-xs text-[#1F2A24]/65">{item.kategori}</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </section>
+
+      {/* 5. Dokumentasi Gedung, Kegiatan & Fasilitas */}
+      <section className="mx-auto max-w-6xl px-5 py-10 sm:px-6 lg:px-8">
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+          <div>
+            <h2 className="text-xl font-extrabold text-[#0B3D24] sm:text-2xl">
+              Dokumentasi Sekolah
+            </h2>
+            <p className="mt-1 text-sm text-[#1F2A24]/75">
+              Ruang untuk foto gedung, kegiatan siswa, dan fasilitas belajar.
             </p>
           </div>
-          <Button to="/ekstrakurikuler" variant="outline" size="sm" className="self-start sm:self-auto">
-            Lihat Semua
-            <ArrowRight className="h-4 w-4" />
-          </Button>
+          <Link
+            to="/galeri"
+            className="inline-flex items-center gap-1.5 text-sm font-bold text-[#14683B] hover:text-[#0B3D24] hover:underline"
+          >
+            <span>Buka galeri</span>
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
         </div>
 
-        <div className="mt-6">
-          {ekskulStatus === 'loading' && (
-            <LoadingState message="Memuat daftar ekstrakurikuler..." />
-          )}
-          {ekskulStatus === 'error' && (
-            <ErrorState message="Daftar ekstrakurikuler gagal dimuat." onRetry={loadEkskul} />
-          )}
-          {ekskulStatus === 'success' && ekskul.length === 0 && (
-            <EmptyState
-              title="Informasi ekstrakurikuler segera hadir"
-              message="Daftar kegiatan ekstrakurikuler sedang disiapkan."
-            />
-          )}
-          {ekskulStatus === 'success' && ekskul.length > 0 && (
-            <div className="flex flex-wrap gap-3">
-              {ekskul.map((item) => (
-                <Link
-                  key={item.id}
-                  to="/ekstrakurikuler"
-                  className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold transition-transform duration-150 hover:-translate-y-0.5 ${
-                    item.unggulan
-                      ? 'bg-[#14683B] text-white soft-shadow'
-                      : 'bg-white text-[#0B3D24] border border-[#14683B]/15 hover:bg-[#D9EFC2]/60'
-                  }`}
-                >
-                  <span>{item.nama}</span>
-                  {item.unggulan && (
-                    <span className="rounded-full bg-[#F2B81F] px-2.5 py-0.5 text-[11px] font-extrabold text-[#1F2A24]">
-                      Unggulan
-                    </span>
-                  )}
-                </Link>
-              ))}
+        <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-3">
+          <Link
+            to="/profil"
+            className="group block overflow-hidden rounded-xl border border-[#14683B]/15 bg-white transition-colors hover:border-[#14683B]/40"
+          >
+            {heroPhoto ? (
+              <img
+                src={heroPhoto}
+                alt={`Gedung ${siteInfo.nama}`}
+                className="h-44 w-full object-cover"
+              />
+            ) : (
+              <PhotoPlaceholder variant="gedung" compact />
+            )}
+            <div className="border-t border-[#14683B]/10 p-4">
+              <h3 className="text-sm font-extrabold text-[#0B3D24] group-hover:text-[#14683B]">
+                Gedung Sekolah
+              </h3>
+              <p className="mt-0.5 text-xs text-[#1F2A24]/70">
+                Profil & alamat sekolah
+              </p>
             </div>
-          )}
+          </Link>
+
+          <Link
+            to="/galeri"
+            className="group block overflow-hidden rounded-xl border border-[#14683B]/15 bg-white transition-colors hover:border-[#14683B]/40"
+          >
+            <PhotoPlaceholder variant="kegiatan" compact />
+            <div className="border-t border-[#14683B]/10 p-4">
+              <h3 className="text-sm font-extrabold text-[#0B3D24] group-hover:text-[#14683B]">
+                Kegiatan Siswa
+              </h3>
+              <p className="mt-0.5 text-xs text-[#1F2A24]/70">
+                Dokumentasi belajar & ekskul
+              </p>
+            </div>
+          </Link>
+
+          <Link
+            to="/fasilitas"
+            className="group block overflow-hidden rounded-xl border border-[#14683B]/15 bg-white transition-colors hover:border-[#14683B]/40"
+          >
+            <PhotoPlaceholder variant="fasilitas" compact />
+            <div className="border-t border-[#14683B]/10 p-4">
+              <h3 className="text-sm font-extrabold text-[#0B3D24] group-hover:text-[#14683B]">
+                Fasilitas Sekolah
+              </h3>
+              <p className="mt-0.5 text-xs text-[#1F2A24]/70">
+                Sarana & prasarana belajar
+              </p>
+            </div>
+          </Link>
         </div>
       </section>
 
-      {/* Berita & Pengumuman Terbaru */}
-      <section className="mx-auto max-w-6xl px-5 py-8 sm:px-6 lg:px-8">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#D9EFC2] px-3.5 py-1 text-xs font-bold text-[#0B3D24]">
-              <BookOpen className="h-3.5 w-3.5 text-[#14683B]" />
-              Kabar Sekolah
-            </span>
-            <h2 className="mt-2.5 text-2xl font-extrabold text-[#0B3D24] sm:text-3xl">
+      {/* 6. Berita Terbaru: hanya tampil jika sudah ada berita */}
+      {newsStatus === 'success' && news.length > 0 && (
+        <section className="mx-auto max-w-6xl px-5 py-10 sm:px-6 lg:px-8">
+          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+            <h2 className="text-xl font-extrabold text-[#0B3D24] sm:text-2xl">
               Berita Terbaru
             </h2>
+            <Link
+              to="/berita"
+              className="inline-flex items-center gap-1.5 text-sm font-bold text-[#14683B] hover:text-[#0B3D24] hover:underline"
+            >
+              <span>Semua berita</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
           </div>
-          <Button to="/berita" variant="outline" size="sm" className="self-start sm:self-auto">
-            Semua Berita
-            <ArrowRight className="h-4 w-4" />
-          </Button>
-        </div>
 
-        <div className="mt-6">
-          {newsStatus === 'loading' && <LoadingState message="Memuat kabar terbaru..." />}
-          {newsStatus === 'error' && (
-            <ErrorState message="Berita terbaru gagal dimuat." onRetry={loadNews} />
-          )}
-          {newsStatus === 'success' && news.length === 0 && (
-            <EmptyState
-              title="Berita segera hadir"
-              message="Pengumuman dan liputan kegiatan sekolah akan tampil di sini."
-            />
-          )}
-          {newsStatus === 'success' && news.length > 0 && (
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-              {news.map((item) => (
-                <Link
-                  key={item.id}
-                  to={`/berita/${item.slug}`}
-                  className="block h-full focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#14683B]/25 rounded-[20px]"
-                >
-                  <Card variant="white" hover className="flex h-full flex-col justify-between">
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
-                        <span className="rounded-full bg-[#D9EFC2] px-3 py-1 text-[#0B3D24]">
-                          {item.kategori}
-                        </span>
-                        {!isEmptyValue(item.tanggal) && (
-                          <span className="inline-flex items-center gap-1 text-[#1F2A24]/65">
-                            <Calendar className="h-3.5 w-3.5" />
-                            {formatDateId(item.tanggal)}
-                          </span>
-                        )}
-                      </div>
-                      <h3 className="mt-3 text-lg font-extrabold text-[#0B3D24]">
-                        {item.judul}
-                      </h3>
-                      <p className="mt-2 text-sm leading-relaxed text-[#1F2A24]/80">
-                        {item.ringkasan}
-                      </p>
-                    </div>
-                    <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-[#14683B]">
-                      Baca selengkapnya
-                      <ArrowRight className="h-4 w-4" />
-                    </span>
-                  </Card>
-                </Link>
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
+          <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
+            {news.map((item) => (
+              <Link
+                key={item.id}
+                to={`/berita/${item.slug}`}
+                className="flex flex-col justify-between rounded-xl border border-[#14683B]/15 bg-white p-5 transition-colors hover:border-[#14683B]/40"
+              >
+                <div>
+                  <div className="flex flex-wrap items-center gap-3 text-xs text-[#1F2A24]/65">
+                    <span className="font-bold text-[#14683B]">{item.kategori}</span>
+                    {!isEmptyValue(item.tanggal) && (
+                      <span className="inline-flex items-center gap-1">
+                        <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+                        {formatDateId(item.tanggal)}
+                      </span>
+                    )}
+                  </div>
+                  <h3 className="mt-2 text-lg font-extrabold text-[#0B3D24]">
+                    {item.judul}
+                  </h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-[#1F2A24]/80">
+                    {item.ringkasan}
+                  </p>
+                </div>
+                <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-[#14683B]">
+                  Baca selengkapnya
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
-      {/* Ajakan PPDB / Kontak */}
-      <section className="mx-auto max-w-6xl px-5 pb-4 pt-10 sm:px-6 lg:px-8">
-        <div className="relative overflow-hidden rounded-[20px] bg-[#D9EFC2] px-6 py-10 sm:px-10 sm:py-12">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-[#2E9E5B]/20"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-10 right-24 h-28 w-28 rounded-full bg-[#F2B81F]/35"
-          />
-
-          <div className="relative flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+      {/* 7. Ajakan PPDB: judul "Pendaftaran Siswa Baru", tanpa lingkaran dekorasi */}
+      <section className="mx-auto max-w-6xl px-5 py-10 sm:px-6 lg:px-8">
+        <div className="rounded-xl border border-[#14683B]/20 bg-[#D9EFC2]/55 px-6 py-8 sm:px-10">
+          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
             <div className="max-w-xl">
-              <span className="inline-flex items-center rounded-full bg-white/80 px-3.5 py-1 text-xs font-bold text-[#14683B]">
-                {!isEmptyValue(ppdbInfo?.tahunAjaran)
-                  ? `PPDB / SPMB · Tahun Ajaran ${ppdbInfo.tahunAjaran}`
-                  : 'PPDB / SPMB · Informasi segera hadir'}
-              </span>
-              <h2 className="mt-3 text-2xl font-extrabold text-[#0B3D24] sm:text-3xl">
-                Tertarik Bergabung Bersama Kami?
-              </h2>
-              <p className="mt-2 text-sm leading-relaxed text-[#1F2A24]/85 sm:text-[15px]">
-                Kunjungi halaman PPDB/SPMB untuk melihat informasi pendaftaran serta mengisi formulir awal, atau hubungi kami melalui halaman Kontak.
+              <div className="flex items-center gap-2.5">
+                <span className="h-4 w-1 rounded-full bg-[#F2B81F]" aria-hidden="true" />
+                <h2 className="text-2xl font-extrabold text-[#0B3D24] sm:text-3xl">
+                  Pendaftaran Siswa Baru
+                </h2>
+              </div>
+              <p className="mt-2.5 text-sm leading-relaxed text-[#1F2A24]/85 sm:text-[15px]">
+                Informasi pendaftaran, persyaratan, dan formulir awal tersedia di halaman PPDB.
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
-              <Button to="/ppdb" variant="primary" size="lg">
-                Info & Formulir PPDB
+              <Button to="/ppdb" variant="primary" size="md" className="rounded-lg">
+                Daftar PPDB
               </Button>
-              <Button to="/kontak" variant="outline" size="lg">
-                Hubungi Kami
+              <Button to="/kontak" variant="outline" size="md" className="rounded-lg">
+                Kontak Sekolah
               </Button>
             </div>
           </div>

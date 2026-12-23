@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Image as ImageIcon, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import OrganicPageHeader from '../components/OrganicPageHeader';
 import Card from '../components/Card';
+import PhotoPlaceholder from '../components/PhotoPlaceholder';
 import { EmptyState, ErrorState, LoadingState } from '../components/StatusState';
 import { getGalleryItems } from '../services/contentService';
 import { displayOrSoon, formatDateId, isEmptyValue } from '../utils/helpers';
@@ -80,10 +81,23 @@ export default function GalleryPage() {
           <ErrorState message="Galeri foto gagal dimuat." onRetry={loadData} />
         )}
         {status === 'success' && filtered.length === 0 && (
-          <EmptyState
-            title="Galeri foto segera hadir"
-            message="Dokumentasi kegiatan sekolah akan tampil di sini."
-          />
+          <div className="space-y-6">
+            <EmptyState
+              title="Galeri foto segera hadir"
+              message="Dokumentasi kegiatan sekolah akan tampil di sini."
+            />
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              <Card className="overflow-hidden p-0">
+                <PhotoPlaceholder variant="gedung" />
+              </Card>
+              <Card className="overflow-hidden p-0">
+                <PhotoPlaceholder variant="kegiatan" />
+              </Card>
+              <Card className="overflow-hidden p-0">
+                <PhotoPlaceholder variant="fasilitas" />
+              </Card>
+            </div>
+          </div>
         )}
 
         {status === 'success' && filtered.length > 0 && (
@@ -103,10 +117,7 @@ export default function GalleryPage() {
                       className="h-52 w-full object-cover"
                     />
                   ) : (
-                    <div className="flex h-52 flex-col items-center justify-center gap-2 bg-[#D9EFC2]/75 text-[#14683B]">
-                      <ImageIcon className="h-11 w-11" />
-                      <span className="text-xs font-bold">Foto segera hadir</span>
-                    </div>
+                    <PhotoPlaceholder variant="kegiatan" compact className="h-52" />
                   )}
                   <div className="p-5">
                     {!isEmptyValue(item.kategori) && (
@@ -158,10 +169,7 @@ export default function GalleryPage() {
                 className="max-h-[65vh] w-full object-contain bg-[#F4F9EC]"
               />
             ) : (
-              <div className="flex h-64 flex-col items-center justify-center gap-2 bg-[#D9EFC2]/80 text-[#14683B]">
-                <ImageIcon className="h-14 w-14" />
-                <span className="text-sm font-bold">Foto segera hadir</span>
-              </div>
+              <PhotoPlaceholder variant="kegiatan" className="h-64" />
             )}
 
             <div className="p-6">

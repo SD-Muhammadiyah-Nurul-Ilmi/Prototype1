@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Building } from 'lucide-react';
 import OrganicPageHeader from '../components/OrganicPageHeader';
 import Card from '../components/Card';
+import PhotoPlaceholder from '../components/PhotoPlaceholder';
 import { EmptyState, ErrorState, LoadingState } from '../components/StatusState';
 import { getFacilities } from '../services/schoolService';
 import { displayOrSoon, isEmptyValue } from '../utils/helpers';
@@ -72,10 +72,23 @@ export default function FacilitiesPage() {
           <ErrorState message="Daftar fasilitas gagal dimuat." onRetry={loadData} />
         )}
         {status === 'success' && filtered.length === 0 && (
-          <EmptyState
-            title="Informasi fasilitas segera hadir"
-            message="Dokumentasi sarana dan prasarana sekolah sedang disiapkan."
-          />
+          <div className="space-y-6">
+            <EmptyState
+              title="Informasi fasilitas segera hadir"
+              message="Dokumentasi sarana dan prasarana sekolah sedang disiapkan."
+            />
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+              <Card className="overflow-hidden p-0">
+                <PhotoPlaceholder variant="gedung" compact />
+              </Card>
+              <Card className="overflow-hidden p-0">
+                <PhotoPlaceholder variant="fasilitas" compact />
+              </Card>
+              <Card className="overflow-hidden p-0">
+                <PhotoPlaceholder variant="kegiatan" compact />
+              </Card>
+            </div>
+          </div>
         )}
 
         {status === 'success' && filtered.length > 0 && (
@@ -89,10 +102,7 @@ export default function FacilitiesPage() {
                     className="h-44 w-full object-cover"
                   />
                 ) : (
-                  <div className="flex h-44 flex-col items-center justify-center gap-2 bg-[#D9EFC2]/75 text-[#14683B]">
-                    <Building className="h-10 w-10" />
-                    <span className="text-xs font-bold">Foto segera hadir</span>
-                  </div>
+                  <PhotoPlaceholder variant="fasilitas" compact />
                 )}
 
                 <div className="p-6">
