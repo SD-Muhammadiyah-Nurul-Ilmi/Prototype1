@@ -46,18 +46,18 @@ export default function DownloadsPage() {
         breadcrumbs={[{ label: 'Akademik' }, { label: 'Unduhan' }]}
       />
 
-      <section className="mx-auto max-w-6xl px-5 py-10 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-6xl px-5 py-8 sm:px-6 sm:py-10 lg:px-8">
         {categories.length > 2 && (
-          <div className="mb-6 flex flex-wrap gap-2">
+          <div className="mb-6 flex flex-wrap gap-2 border-b border-[#14683B]/12 pb-4">
             {categories.map((cat) => (
               <button
                 key={cat}
                 type="button"
                 onClick={() => setActiveCategory(cat)}
-                className={`rounded-full px-4 py-2 text-xs font-bold transition-colors cursor-pointer sm:text-sm ${
+                className={`rounded-lg px-3.5 py-2 text-xs font-bold transition-colors cursor-pointer sm:text-sm ${
                   activeCategory === cat
                     ? 'bg-[#14683B] text-white'
-                    : 'bg-white text-[#1F2A24] border border-[#14683B]/15 hover:bg-[#D9EFC2]/60'
+                    : 'bg-white text-[#1F2A24] border border-[#14683B]/15 hover:bg-[#EAF4DE]'
                 }`}
               >
                 {cat}
@@ -69,7 +69,7 @@ export default function DownloadsPage() {
         {notice && (
           <div
             role="status"
-            className="mb-6 rounded-[18px] border border-[#F2B81F]/60 bg-[#F2B81F]/20 px-5 py-3.5 text-sm font-semibold text-[#0B3D24]"
+            className="mb-6 rounded-xl border border-[#F2B81F]/60 bg-[#F2B81F]/20 px-5 py-3.5 text-sm font-semibold text-[#0B3D24]"
           >
             {notice}
           </div>
@@ -94,18 +94,18 @@ export default function DownloadsPage() {
                 className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center"
               >
                 <div className="flex items-start gap-4">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#D9EFC2] text-[#14683B]">
-                    <FileText className="h-6 w-6" />
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#EAF4DE] text-[#14683B]">
+                    <FileText className="h-5 w-5" />
                   </div>
                   <div>
-                    <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
+                    <div className="flex flex-wrap items-center gap-3 text-xs font-bold">
                       {!isEmptyValue(item.kategori) && (
-                        <span className="rounded-full bg-[#F4F9EC] px-2.5 py-0.5 text-[#14683B]">
+                        <span className="text-[#14683B]">
                           {item.kategori}
                         </span>
                       )}
                       {!isEmptyValue(item.format) && (
-                        <span className="rounded-full bg-[#F2B81F]/25 px-2.5 py-0.5 text-[#0B3D24]">
+                        <span className="text-[#1F2A24]/70">
                           {item.format}
                         </span>
                       )}

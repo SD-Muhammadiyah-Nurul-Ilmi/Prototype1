@@ -56,18 +56,18 @@ export default function GalleryPage() {
         breadcrumbs={[{ label: 'Galeri' }]}
       />
 
-      <section className="mx-auto max-w-6xl px-5 py-10 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-6xl px-5 py-8 sm:px-6 sm:py-10 lg:px-8">
         {categories.length > 2 && (
-          <div className="mb-6 flex flex-wrap gap-2">
+          <div className="mb-6 flex flex-wrap gap-2 border-b border-[#14683B]/12 pb-4">
             {categories.map((cat) => (
               <button
                 key={cat}
                 type="button"
                 onClick={() => setActiveCategory(cat)}
-                className={`rounded-full px-4 py-2 text-xs font-bold transition-colors cursor-pointer sm:text-sm ${
+                className={`rounded-lg px-3.5 py-2 text-xs font-bold transition-colors cursor-pointer sm:text-sm ${
                   activeCategory === cat
                     ? 'bg-[#14683B] text-white'
-                    : 'bg-white text-[#1F2A24] border border-[#14683B]/15 hover:bg-[#D9EFC2]/60'
+                    : 'bg-white text-[#1F2A24] border border-[#14683B]/15 hover:bg-[#EAF4DE]'
                 }`}
               >
                 {cat}
@@ -121,11 +121,11 @@ export default function GalleryPage() {
                   )}
                   <div className="p-5">
                     {!isEmptyValue(item.kategori) && (
-                      <span className="inline-flex rounded-full bg-[#F4F9EC] px-3 py-0.5 text-xs font-bold text-[#14683B]">
+                      <p className="text-xs font-bold text-[#14683B]">
                         {item.kategori}
-                      </span>
+                      </p>
                     )}
-                    <h2 className="mt-2.5 text-base font-extrabold text-[#0B3D24]">
+                    <h2 className="mt-1.5 text-base font-extrabold text-[#0B3D24]">
                       {displayOrSoon(item.judul)}
                     </h2>
                     {!isEmptyValue(item.tanggal) && (
@@ -151,13 +151,13 @@ export default function GalleryPage() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-xl overflow-hidden rounded-[20px] bg-white soft-shadow"
+            className="relative w-full max-w-xl overflow-hidden rounded-xl border border-[#14683B]/20 bg-white"
           >
             <button
               type="button"
               onClick={() => setSelected(null)}
               aria-label="Tutup pratinjau"
-              className="absolute right-3 top-3 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-[#0B3D24] hover:bg-[#D9EFC2] cursor-pointer"
+              className="absolute right-3 top-3 z-10 inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white/90 text-[#0B3D24] hover:bg-[#EAF4DE] cursor-pointer"
             >
               <X className="h-5 w-5" />
             </button>
@@ -174,11 +174,11 @@ export default function GalleryPage() {
 
             <div className="p-6">
               {!isEmptyValue(selected.kategori) && (
-                <span className="inline-flex rounded-full bg-[#D9EFC2] px-3 py-0.5 text-xs font-bold text-[#0B3D24]">
+                <p className="text-xs font-bold text-[#14683B]">
                   {selected.kategori}
-                </span>
+                </p>
               )}
-              <h3 className="mt-2.5 text-lg font-extrabold text-[#0B3D24]">
+              <h3 className="mt-1.5 text-lg font-extrabold text-[#0B3D24]">
                 {displayOrSoon(selected.judul)}
               </h3>
               {!isEmptyValue(selected.keterangan) && (

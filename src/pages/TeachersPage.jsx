@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { UserRound } from 'lucide-react';
 import OrganicPageHeader from '../components/OrganicPageHeader';
-import Card from '../components/Card';
 import { EmptyState, ErrorState, LoadingState } from '../components/StatusState';
 import { getTeachers } from '../services/schoolService';
 import { displayOrSoon, isEmptyValue } from '../utils/helpers';
 
-const filters = ['Semua', 'Pimpinan', 'Guru', 'Staf'];
+const ALL_GROUPS = ['Pimpinan', 'Guru', 'Staf'];
 
 export default function TeachersPage() {
   const [items, setItems] = useState([]);
@@ -28,10 +27,29 @@ export default function TeachersPage() {
     loadData();
   }, [loadData]);
 
+  const availableFilters = useMemo(() => {
+    const present = ALL_GROUPS.filter((group) =>
+      items.some((item) => item.kelompok === group)
+    );
+    return present.length > 1 ? ['Semua', ...present] : [];
+  }, [items]);
+
   const filtered = useMemo(() => {
     if (activeFilter === 'Semua') return items;
     return items.filter((item) => item.kelompok === activeFilter);
   }, [items, activeFilter]);
+
+  const groupedByJabatan = useMemo(() => {
+    const groups = new Map();
+    for (const person of filtered) {
+      const key = isEmptyValue(person.jabatan) ? 'Lainnya' : person.jabatan.trim();
+      if (!groups.has(key)) {
+        groups.set(key, []);
+      }
+      groups.get(key).push(person);
+    }
+    return Array.from(groups.entries());
+  }, [filtered]);
 
   return (
     <div>
@@ -44,18 +62,18 @@ export default function TeachersPage() {
         ]}
       />
 
-      <section className="mx-auto max-w-6xl px-5 py-10 sm:px-6 lg:px-8">
-        {items.length > 0 && (
-          <div className="mb-6 flex flex-wrap gap-2">
-            {filters.map((filter) => (
+      <section className="mx-auto max-w-6xl px-5 py-8 sm:px-6 sm:py-10 lg:px-8">
+        {availableFilters.length > 0 && (
+          <div className="mb-8 flex flex-wrap gap-2 border-b border-[#14683B]/12 pb-4">
+            {availableFilters.map((filter) => (
               <button
                 key={filter}
                 type="button"
                 onClick={() => setActiveFilter(filter)}
-                className={`rounded-full px-4 py-2 text-xs font-bold transition-colors cursor-pointer sm:text-sm ${
+                className={`rounded-lg px-3.5 py-2 text-xs font-bold transition-colors cursor-pointer sm:text-sm ${
                   activeFilter === filter
                     ? 'bg-[#14683B] text-white'
-                    : 'bg-white text-[#1F2A24] border border-[#14683B]/15 hover:bg-[#D9EFC2]/60'
+                    : 'bg-white text-[#1F2A24] border border-[#14683B]/15 hover:bg-[#EAF4DE]'
                 }`}
               >
                 {filter}
@@ -77,35 +95,55 @@ export default function TeachersPage() {
           />
         )}
 
-        {status === 'success' && filtered.length > 0 && (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {filtered.map((person) => (
-              <Card key={person.id} hover className="flex flex-col items-center text-center">
-                {person.foto ? (
-                  <img
-                    src={person.foto}
-                    alt={displayOrSoon(person.nama, 'Pendidik')}
-                    className="h-24 w-24 rounded-full object-cover border-4 border-[#D9EFC2]"
-                  />
-                ) : (
-                  <div className="flex h-24 w-24 items-center justify-center rounded-full bg-[#D9EFC2] text-[#14683B]">
-                    <UserRound className="h-11 w-11" />
+        {status === 'success' && groupedByJabatan.length > 0 && (
+          <div className="space-y-8 divide-y divide-[#14683B]/12">
+            {groupedByJabatan.map(([jabatan, members], index) => (
+              <div key={jabatan} className={index > 0 ? 'pt-8' : ''}>
+                <div className="mb-4 flex items-baseline justify-between gap-3">
+                  <div className="flex items-center gap-2.5">
+                    <span className="h-4 w-1 rounded-full bg-[#F2B81F]" aria-hidden="true" />
+                    <h2 className="text-lg font-extrabold text-[#0B3D24] sm:text-xl">
+                      {jabatan}
+                    </h2>
                   </div>
-                )}
+                  <span className="text-xs font-semibold text-[#1F2A24]/60">
+                    {members.length} orang
+                  </span>
+                </div>
 
-                <span className="mt-4 inline-flex rounded-full bg-[#F4F9EC] px-3 py-1 text-[11px] font-bold text-[#14683B]">
-                  {person.kelompok}
-                </span>
-                <h2 className="mt-2.5 text-base font-extrabold text-[#0B3D24]">
-                  {displayOrSoon(person.nama)}
-                </h2>
-                <p className="mt-1 text-sm font-semibold text-[#1F2A24]/80">
-                  {displayOrSoon(person.jabatan)}
-                </p>
-                {!isEmptyValue(person.bidang) && (
-                  <p className="mt-1 text-xs text-[#1F2A24]/65">Bidang: {person.bidang}</p>
-                )}
-              </Card>
+                <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+                  {members.map((person) => (
+                    <div
+                      key={person.id}
+                      className="flex flex-col items-center rounded-xl border border-[#14683B]/15 bg-white p-3.5 text-center sm:p-5"
+                    >
+                      {person.foto ? (
+                        <img
+                          src={person.foto}
+                          alt={displayOrSoon(person.nama, 'Pendidik')}
+                          className="h-16 w-16 rounded-lg border border-[#14683B]/15 object-cover object-top sm:h-20 sm:w-20"
+                        />
+                      ) : (
+                        <div className="flex h-16 w-16 items-center justify-center rounded-lg border border-[#14683B]/15 bg-[#EAF4DE] text-[#14683B] sm:h-20 sm:w-20">
+                          <UserRound className="h-7 w-7 sm:h-9 sm:w-9" aria-hidden="true" />
+                        </div>
+                      )}
+
+                      <h3 className="mt-3 text-sm font-extrabold leading-snug text-[#0B3D24] sm:text-base">
+                        {displayOrSoon(person.nama)}
+                      </h3>
+                      <p className="mt-0.5 text-xs font-semibold text-[#1F2A24]/70">
+                        {displayOrSoon(person.jabatan)}
+                      </p>
+                      {!isEmptyValue(person.bidang) && (
+                        <p className="mt-1 text-[11px] text-[#1F2A24]/60">
+                          {person.bidang}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
             ))}
           </div>
         )}

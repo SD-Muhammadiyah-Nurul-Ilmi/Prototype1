@@ -4,8 +4,8 @@ import Button from '../components/Button';
 export default function NotFoundPage() {
   return (
     <section className="mx-auto flex max-w-2xl flex-col items-center justify-center px-5 py-20 text-center sm:px-6 lg:py-24">
-      <div className="organic-blob flex h-28 w-28 items-center justify-center bg-[#D9EFC2] text-[#14683B] soft-shadow">
-        <Compass className="h-12 w-12" />
+      <div className="flex h-20 w-20 items-center justify-center rounded-xl border border-[#14683B]/15 bg-[#EAF4DE] text-[#14683B]">
+        <Compass className="h-10 w-10" />
       </div>
 
       <p className="mt-6 text-sm font-extrabold uppercase tracking-widest text-[#2E9E5B]">

@@ -47,18 +47,18 @@ export default function FacilitiesPage() {
         ]}
       />
 
-      <section className="mx-auto max-w-6xl px-5 py-10 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-6xl px-5 py-8 sm:px-6 sm:py-10 lg:px-8">
         {categories.length > 2 && (
-          <div className="mb-6 flex flex-wrap gap-2">
+          <div className="mb-6 flex flex-wrap gap-2 border-b border-[#14683B]/12 pb-4">
             {categories.map((cat) => (
               <button
                 key={cat}
                 type="button"
                 onClick={() => setActiveCategory(cat)}
-                className={`rounded-full px-4 py-2 text-xs font-bold transition-colors cursor-pointer sm:text-sm ${
+                className={`rounded-lg px-3.5 py-2 text-xs font-bold transition-colors cursor-pointer sm:text-sm ${
                   activeCategory === cat
                     ? 'bg-[#14683B] text-white'
-                    : 'bg-white text-[#1F2A24] border border-[#14683B]/15 hover:bg-[#D9EFC2]/60'
+                    : 'bg-white text-[#1F2A24] border border-[#14683B]/15 hover:bg-[#EAF4DE]'
                 }`}
               >
                 {cat}
@@ -105,13 +105,13 @@ export default function FacilitiesPage() {
                   <PhotoPlaceholder variant="fasilitas" compact />
                 )}
 
-                <div className="p-6">
+                <div className="p-5 sm:p-6">
                   {!isEmptyValue(item.kategori) && (
-                    <span className="inline-flex rounded-full bg-[#F4F9EC] px-3 py-1 text-xs font-bold text-[#14683B]">
+                    <p className="text-xs font-bold text-[#14683B]">
                       {item.kategori}
-                    </span>
+                    </p>
                   )}
-                  <h2 className="mt-3 text-lg font-extrabold text-[#0B3D24]">
+                  <h2 className="mt-1.5 text-lg font-extrabold text-[#0B3D24]">
                     {displayOrSoon(item.nama)}
                   </h2>
                   <p className="mt-2 text-sm leading-relaxed text-[#1F2A24]/80">

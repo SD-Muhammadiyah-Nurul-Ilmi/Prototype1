@@ -16,7 +16,7 @@ import Card from '../components/Card';
 import Button from '../components/Button';
 import { useSite } from '../components/SiteProvider';
 import { submitContactForm } from '../services/contactService';
-import { buildSocialUrl, buildWhatsAppUrl, isEmptyValue } from '../utils/helpers';
+import { buildSocialUrl, buildWhatsAppUrl, formatWhatsAppDisplay, isEmptyValue } from '../utils/helpers';
 
 const initialForm = {
   nama: '',
@@ -47,7 +47,7 @@ function validateContact(values) {
 }
 
 const inputBase =
-  'mt-1.5 w-full rounded-2xl border bg-white px-4 py-2.5 text-sm text-[#1F2A24] placeholder:text-[#1F2A24]/45 focus:outline-none focus:ring-4 transition-colors';
+  'mt-1.5 w-full rounded-lg border bg-white px-4 py-2.5 text-sm text-[#1F2A24] placeholder:text-[#1F2A24]/45 focus:outline-none focus:ring-3 transition-colors';
 
 function fieldClass(hasError) {
   return hasError
@@ -156,11 +156,11 @@ export default function ContactPage() {
                           rel="noopener noreferrer"
                           className="mt-0.5 inline-flex items-center gap-1.5 underline hover:text-[#D9EFC2]"
                         >
-                          <span>{siteInfo.whatsapp}</span>
+                          <span>{formatWhatsAppDisplay(siteInfo.whatsapp)}</span>
                           <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                         </a>
                       ) : (
-                        <p className="mt-0.5">{siteInfo.whatsapp}</p>
+                        <p className="mt-0.5">{formatWhatsAppDisplay(siteInfo.whatsapp)}</p>
                       )}
                     </div>
                   </li>
@@ -260,12 +260,12 @@ export default function ContactPage() {
                 <iframe
                   title={`Peta ${siteInfo.nama}`}
                   src={siteInfo.urlPetaEmbed}
-                  className="mt-3 h-56 w-full rounded-2xl border-0"
+                  className="mt-3 h-56 w-full rounded-lg border-0"
                   loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"
                 />
               ) : (
-                <div className="mt-3 flex h-40 flex-col items-center justify-center rounded-2xl bg-[#F4F9EC] border border-dashed border-[#14683B]/25 px-4 text-sm text-[#1F2A24]/75">
+                <div className="mt-3 flex h-40 flex-col items-center justify-center rounded-lg bg-[#F4F9EC] border border-dashed border-[#14683B]/25 px-4 text-sm text-[#1F2A24]/75">
                   <MapPin className="h-7 w-7 text-[#14683B]" />
                   <p className="mt-2 font-bold text-[#0B3D24]">
                     {!isEmptyValue(siteInfo.koordinatPeta)
@@ -289,7 +289,7 @@ export default function ContactPage() {
             {submitState === 'success' && submitResult && (
               <div
                 role="status"
-                className="mt-6 flex items-start gap-3 rounded-[20px] border border-[#2E9E5B]/40 bg-[#D9EFC2]/65 p-5"
+                className="mt-6 flex items-start gap-3 rounded-xl border border-[#2E9E5B]/40 bg-[#EAF4DE] p-5"
               >
                 <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-[#14683B]" />
                 <div>
@@ -304,7 +304,7 @@ export default function ContactPage() {
             {submitState === 'error' && submitError && (
               <div
                 role="alert"
-                className="mt-6 flex items-start gap-3 rounded-[20px] border border-[#F2B81F] bg-[#F2B81F]/20 p-4 text-sm text-[#0B3D24]"
+                className="mt-6 flex items-start gap-3 rounded-xl border border-[#F2B81F] bg-[#F2B81F]/20 p-4 text-sm text-[#0B3D24]"
               >
                 <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" />
                 <p className="font-semibold">{submitError}</p>

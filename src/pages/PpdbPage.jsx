@@ -50,7 +50,7 @@ function validateForm(values) {
 }
 
 const inputBase =
-  'mt-1.5 w-full rounded-2xl border bg-white px-4 py-2.5 text-sm text-[#1F2A24] placeholder:text-[#1F2A24]/45 focus:outline-none focus:ring-4 transition-colors';
+  'mt-1.5 w-full rounded-lg border bg-white px-4 py-2.5 text-sm text-[#1F2A24] placeholder:text-[#1F2A24]/45 focus:outline-none focus:ring-3 transition-colors';
 
 function fieldClass(hasError) {
   return hasError
@@ -151,40 +151,32 @@ export default function PpdbPage() {
 
         {infoStatus === 'success' && info && (
           <div className="mb-10 space-y-6">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <Card variant="primary" className="p-5">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#D9EFC2]">
-                  Tahun Ajaran
-                </p>
-                <p className="mt-1.5 text-lg font-extrabold text-white">
+            <dl className="grid grid-cols-2 divide-y divide-[#14683B]/12 border-y border-[#14683B]/15 py-3 text-sm sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+              <div className="py-2 sm:px-4 sm:first:pl-0">
+                <dt className="text-xs font-semibold text-[#1F2A24]/65">Tahun Ajaran</dt>
+                <dd className="mt-0.5 text-base font-extrabold text-[#0B3D24]">
                   {displayOrSoon(info.tahunAjaran)}
-                </p>
-              </Card>
-              <Card variant="soft" className="p-5">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#14683B]">
-                  Status
-                </p>
-                <p className="mt-1.5 text-lg font-extrabold text-[#0B3D24]">
+                </dd>
+              </div>
+              <div className="py-2 pl-4 sm:px-4">
+                <dt className="text-xs font-semibold text-[#1F2A24]/65">Status</dt>
+                <dd className="mt-0.5 text-base font-extrabold text-[#0B3D24]">
                   {displayOrSoon(info.statusPendaftaran)}
-                </p>
-              </Card>
-              <Card className="p-5">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#14683B]">
-                  Kuota
-                </p>
-                <p className="mt-1.5 text-lg font-extrabold text-[#0B3D24]">
+                </dd>
+              </div>
+              <div className="py-2 sm:px-4">
+                <dt className="text-xs font-semibold text-[#1F2A24]/65">Kuota</dt>
+                <dd className="mt-0.5 text-base font-extrabold text-[#0B3D24]">
                   {displayOrSoon(info.kuota)}
-                </p>
-              </Card>
-              <Card className="p-5">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#14683B]">
-                  Biaya Pendaftaran
-                </p>
-                <p className="mt-1.5 text-lg font-extrabold text-[#0B3D24]">
+                </dd>
+              </div>
+              <div className="py-2 pl-4 sm:px-4">
+                <dt className="text-xs font-semibold text-[#1F2A24]/65">Biaya Pendaftaran</dt>
+                <dd className="mt-0.5 text-base font-extrabold text-[#0B3D24]">
                   {displayOrSoon(info.biayaPendaftaran)}
-                </p>
-              </Card>
-            </div>
+                </dd>
+              </div>
+            </dl>
 
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
               <Card>
@@ -269,8 +261,8 @@ export default function PpdbPage() {
                 Lengkapi data di bawah ini. Dalam mode simulasi, data tersimpan ke menu Data Pendaftar di panel admin.
               </p>
             </div>
-            <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#D9EFC2] px-3.5 py-1 text-xs font-bold text-[#0B3D24]">
-              <ShieldCheck className="h-3.5 w-3.5" />
+            <span className="inline-flex w-fit items-center gap-1.5 text-xs font-bold text-[#14683B]">
+              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
               Validasi Browser
             </span>
           </div>

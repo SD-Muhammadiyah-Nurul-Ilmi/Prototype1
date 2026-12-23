@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ExternalLink, Mail, MapPin, MessageCircle, ShieldCheck } from 'lucide-react';
 import { useSite } from './SiteProvider';
-import { buildSocialUrl, buildWhatsAppUrl, isEmptyValue } from '../utils/helpers';
+import { buildSocialUrl, buildWhatsAppUrl, formatWhatsAppDisplay, isEmptyValue } from '../utils/helpers';
 
 const quickLinks = [
   { label: 'Profil Sekolah', to: '/profil' },
@@ -170,10 +170,10 @@ export default function Footer() {
                     className="inline-flex items-center gap-1.5 font-semibold underline decoration-[#D9EFC2]/50 underline-offset-2 hover:text-white"
                   >
                     <MessageCircle className="h-3.5 w-3.5 text-[#F2B81F]" aria-hidden="true" />
-                    <span>WhatsApp: {siteInfo.whatsapp}</span>
+                    <span>WhatsApp: {formatWhatsAppDisplay(siteInfo.whatsapp)}</span>
                   </a>
                 ) : (
-                  `WhatsApp: ${siteInfo.whatsapp}`
+                  `WhatsApp: ${formatWhatsAppDisplay(siteInfo.whatsapp)}`
                 )}
               </p>
             )}

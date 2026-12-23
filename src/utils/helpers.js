@@ -66,6 +66,22 @@ export function buildWhatsAppUrl(number, message = '') {
 }
 
 /**
+ * Memformat nomor WhatsApp menjadi tampilan lokal 08xx-xxxx-xxxx.
+ */
+export function formatWhatsAppDisplay(number) {
+  const digits = String(number || '').replace(/\D/g, '');
+  if (!digits) return '';
+  const local = digits.startsWith('62') ? `0${digits.slice(2)}` : digits;
+  if (local.length === 12) {
+    return `${local.slice(0, 4)}-${local.slice(4, 8)}-${local.slice(8)}`;
+  }
+  if (local.length === 11) {
+    return `${local.slice(0, 4)}-${local.slice(4, 8)}-${local.slice(8)}`;
+  }
+  return local;
+}
+
+/**
  * Membangun URL media sosial resmi dari handle atau URL penuh.
  */
 export function buildSocialUrl(platform, value) {

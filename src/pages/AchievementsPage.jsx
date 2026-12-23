@@ -41,18 +41,18 @@ export default function AchievementsPage() {
         breadcrumbs={[{ label: 'Akademik' }, { label: 'Prestasi' }]}
       />
 
-      <section className="mx-auto max-w-6xl px-5 py-10 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-6xl px-5 py-8 sm:px-6 sm:py-10 lg:px-8">
         {items.length > 0 && (
-          <div className="mb-6 flex flex-wrap gap-2">
+          <div className="mb-6 flex flex-wrap gap-2 border-b border-[#14683B]/12 pb-4">
             {filters.map((filter) => (
               <button
                 key={filter}
                 type="button"
                 onClick={() => setActiveFilter(filter)}
-                className={`rounded-full px-4 py-2 text-xs font-bold transition-colors cursor-pointer sm:text-sm ${
+                className={`rounded-lg px-3.5 py-2 text-xs font-bold transition-colors cursor-pointer sm:text-sm ${
                   activeFilter === filter
                     ? 'bg-[#14683B] text-white'
-                    : 'bg-white text-[#1F2A24] border border-[#14683B]/15 hover:bg-[#D9EFC2]/60'
+                    : 'bg-white text-[#1F2A24] border border-[#14683B]/15 hover:bg-[#EAF4DE]'
                 }`}
               >
                 {filter}
@@ -76,12 +76,12 @@ export default function AchievementsPage() {
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
             {filtered.map((item) => (
               <Card key={item.id} hover className="flex items-start gap-4">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#F2B81F]/25 text-[#0B3D24]">
-                  <Trophy className="h-6 w-6" />
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#F2B81F]/25 text-[#0B3D24]">
+                  <Trophy className="h-5 w-5" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
-                    <span className="rounded-full bg-[#D9EFC2] px-3 py-0.5 text-[#0B3D24]">
+                  <div className="flex flex-wrap items-center gap-3 text-xs font-bold">
+                    <span className="text-[#14683B]">
                       {item.kategori}
                     </span>
                     {!isEmptyValue(item.tahun) && (

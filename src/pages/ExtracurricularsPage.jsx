@@ -41,22 +41,21 @@ export default function ExtracurricularsPage() {
       <OrganicPageHeader
         title="Ekstrakurikuler"
         subtitle="Daftar kegiatan pengembangan bakat, minat, dan karakter siswa SD Muhammadiyah Nurul Ilmi Karangdowo."
-        badge="Unggulan: Calistung"
         breadcrumbs={[{ label: 'Akademik' }, { label: 'Ekstrakurikuler' }]}
       />
 
-      <section className="mx-auto max-w-6xl px-5 py-10 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-6xl px-5 py-8 sm:px-6 sm:py-10 lg:px-8">
         {categories.length > 2 && (
-          <div className="mb-6 flex flex-wrap gap-2">
+          <div className="mb-6 flex flex-wrap gap-2 border-b border-[#14683B]/12 pb-4">
             {categories.map((cat) => (
               <button
                 key={cat}
                 type="button"
                 onClick={() => setActiveCategory(cat)}
-                className={`rounded-full px-4 py-2 text-xs font-bold transition-colors cursor-pointer sm:text-sm ${
+                className={`rounded-lg px-3.5 py-2 text-xs font-bold transition-colors cursor-pointer sm:text-sm ${
                   activeCategory === cat
                     ? 'bg-[#14683B] text-white'
-                    : 'bg-white text-[#1F2A24] border border-[#14683B]/15 hover:bg-[#D9EFC2]/60'
+                    : 'bg-white text-[#1F2A24] border border-[#14683B]/15 hover:bg-[#EAF4DE]'
                 }`}
               >
                 {cat}
@@ -99,19 +98,17 @@ export default function ExtracurricularsPage() {
                   className="flex flex-col justify-between"
                 >
                   <div>
-                    <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
                       <span
-                        className={`rounded-full px-3 py-1 text-xs font-bold ${
-                          item.unggulan
-                            ? 'bg-white/15 text-white'
-                            : 'bg-[#D9EFC2] text-[#0B3D24]'
-                        }`}
+                        className={
+                          item.unggulan ? 'text-[#D9EFC2]' : 'text-[#14683B]'
+                        }
                       >
                         {displayOrSoon(item.kategori, 'Kegiatan')}
                       </span>
                       {item.unggulan && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#F2B81F] px-3 py-1 text-xs font-extrabold text-[#1F2A24]">
-                          <Star className="h-3 w-3" />
+                        <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#F2B81F]">
+                          <Star className="h-3.5 w-3.5" aria-hidden="true" />
                           Unggulan
                         </span>
                       )}

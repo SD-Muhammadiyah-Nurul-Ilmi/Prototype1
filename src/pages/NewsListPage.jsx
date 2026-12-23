@@ -53,19 +53,19 @@ export default function NewsListPage() {
         breadcrumbs={[{ label: 'Berita' }]}
       />
 
-      <section className="mx-auto max-w-6xl px-5 py-10 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-6xl px-5 py-8 sm:px-6 sm:py-10 lg:px-8">
         {items.length > 0 && (
-          <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div className="mb-8 flex flex-col gap-4 border-b border-[#14683B]/12 pb-4 md:flex-row md:items-center md:justify-between">
             <div className="flex flex-wrap gap-2">
               {categories.map((cat) => (
                 <button
                   key={cat}
                   type="button"
                   onClick={() => setActiveCategory(cat)}
-                  className={`rounded-full px-4 py-2 text-xs font-bold transition-colors cursor-pointer sm:text-sm ${
+                  className={`rounded-lg px-3.5 py-2 text-xs font-bold transition-colors cursor-pointer sm:text-sm ${
                     activeCategory === cat
                       ? 'bg-[#14683B] text-white'
-                      : 'bg-white text-[#1F2A24] border border-[#14683B]/15 hover:bg-[#D9EFC2]/60'
+                      : 'bg-white text-[#1F2A24] border border-[#14683B]/15 hover:bg-[#EAF4DE]'
                   }`}
                 >
                   {cat}
@@ -81,7 +81,7 @@ export default function NewsListPage() {
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Cari berita..."
                 aria-label="Cari berita"
-                className="w-full rounded-full border border-[#14683B]/20 bg-white py-2.5 pl-10 pr-4 text-sm text-[#1F2A24] placeholder:text-[#1F2A24]/45 focus:border-[#14683B] focus:outline-none focus:ring-4 focus:ring-[#14683B]/15"
+                className="w-full rounded-lg border border-[#14683B]/20 bg-white py-2.5 pl-10 pr-4 text-sm text-[#1F2A24] placeholder:text-[#1F2A24]/45 focus:border-[#14683B] focus:outline-none focus:ring-3 focus:ring-[#14683B]/15"
               />
             </div>
           </div>
@@ -113,7 +113,7 @@ export default function NewsListPage() {
               <Link
                 key={item.id}
                 to={`/berita/${item.slug}`}
-                className="block h-full rounded-[20px] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#14683B]/25"
+                className="block h-full rounded-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#14683B]/25"
               >
                 <Card hover className="flex h-full flex-col overflow-hidden p-0">
                   {item.gambar ? (
@@ -131,8 +131,8 @@ export default function NewsListPage() {
 
                   <div className="flex flex-1 flex-col justify-between p-6">
                     <div>
-                      <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
-                        <span className="rounded-full bg-[#D9EFC2] px-3 py-0.5 text-[#0B3D24]">
+                      <div className="flex flex-wrap items-center gap-3 text-xs font-bold">
+                        <span className="text-[#14683B]">
                           {item.kategori}
                         </span>
                         {!isEmptyValue(item.tanggal) && (

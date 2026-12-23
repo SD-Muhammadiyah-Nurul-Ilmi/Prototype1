@@ -6,9 +6,9 @@ export function LoadingState({ message = 'Sedang memuat data...' }) {
     <div
       role="status"
       aria-live="polite"
-      className="flex flex-col items-center justify-center gap-3 rounded-[20px] bg-white/80 px-6 py-12 text-center border border-[#14683B]/10"
+      className="flex flex-col items-center justify-center gap-3 rounded-xl border border-[#14683B]/12 bg-white px-6 py-10 text-center"
     >
-      <Loader2 className="h-8 w-8 animate-spin text-[#2E9E5B]" />
+      <Loader2 className="h-7 w-7 animate-spin text-[#2E9E5B]" />
       <p className="text-sm font-semibold text-[#1F2A24]/80">{message}</p>
     </div>
   );
@@ -22,9 +22,9 @@ export function EmptyState({
   onAction,
 }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-3 rounded-[20px] bg-white/90 px-6 py-12 text-center border border-dashed border-[#14683B]/25">
-      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#D9EFC2] text-[#14683B]">
-        <Inbox className="h-6 w-6" />
+    <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-[#14683B]/25 bg-white px-6 py-10 text-center">
+      <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#EAF4DE] text-[#14683B]">
+        <Inbox className="h-5 w-5" />
       </div>
       <h3 className="text-base font-bold text-[#0B3D24]">{title}</h3>
       <p className="max-w-md text-sm text-[#1F2A24]/75">{message}</p>
@@ -45,10 +45,10 @@ export function ErrorState({
   return (
     <div
       role="alert"
-      className="flex flex-col items-center justify-center gap-3 rounded-[20px] bg-white px-6 py-12 text-center border border-[#F2B81F]/60 soft-shadow"
+      className="flex flex-col items-center justify-center gap-3 rounded-xl border border-[#F2B81F] bg-white px-6 py-10 text-center"
     >
-      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#F2B81F]/25 text-[#0B3D24]">
-        <AlertCircle className="h-6 w-6" />
+      <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#F2B81F]/20 text-[#0B3D24]">
+        <AlertCircle className="h-5 w-5" />
       </div>
       <h3 className="text-base font-bold text-[#0B3D24]">{title}</h3>
       <p className="max-w-md text-sm text-[#1F2A24]/75">{message}</p>
