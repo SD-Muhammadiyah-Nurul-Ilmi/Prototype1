@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../components/AuthProvider';
 import { useSite } from '../components/SiteProvider';
+import { isApiConfigured } from '../services/apiClient';
 import { ROLE_LABELS } from '../utils/permissions';
 
 const MENU_ITEMS = [
@@ -53,8 +54,8 @@ export default function AdminLayout() {
   const roleLabel = user ? ROLE_LABELS[user.role] || user.roleLabel || user.role : '';
 
   const handleLogout = async () => {
-    await logout();
-    navigate('/');
+    const logoutError = await logout();
+    navigate(logoutError ? '/login' : '/');
   };
 
   const renderMenuLinks = () => (
@@ -193,7 +194,7 @@ export default function AdminLayout() {
                 Panel Pengelola
               </p>
               <p className="truncate text-[11px] font-semibold text-[#1F2A24]/65">
-                Penyimpanan sementara: localStorage (mode demo)
+                {isApiConfigured ? 'Penyimpanan: server WordPress' : 'Penyimpanan sementara: localStorage (mode demo)'}
               </p>
             </div>
           </div>

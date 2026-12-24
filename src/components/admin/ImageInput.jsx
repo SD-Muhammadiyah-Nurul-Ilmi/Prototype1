@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
-import { Image as ImageIcon, Trash2, Upload } from 'lucide-react';
+import { Image as ImageIcon, Loader2, Trash2, Upload } from 'lucide-react';
+import { apiRequest, isApiConfigured } from '../../services/apiClient';
 
 /**
  * Input gambar yang mendukung upload lokal (dikonversi/dikecilkan ke Data URL agar aman di localStorage)
@@ -14,11 +15,46 @@ export default function ImageInput({
 }) {
   const fileRef = useRef(null);
   const [uploadError, setUploadError] = useState('');
+  const [isUploading, setIsUploading] = useState(false);
 
-  const handleFileChange = (event) => {
+  const handleFileChange = async (event) => {
     const file = event.target.files?.[0];
     if (!file) return;
     setUploadError('');
+
+    if (isApiConfigured) {
+      const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+      if (!allowedTypes.includes(file.type)) {
+        setUploadError('File harus berupa gambar JPG, PNG, atau WebP.');
+        event.target.value = '';
+        return;
+      }
+      if (file.size > 2 * 1024 * 1024) {
+        setUploadError('Ukuran gambar maksimal 2 MB.');
+        event.target.value = '';
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('file', file);
+      setIsUploading(true);
+      try {
+        const result = await apiRequest('/upload', {
+          method: 'POST',
+          body: formData,
+        });
+        if (!result || typeof result.url !== 'string' || result.url === '') {
+          throw new Error('Respons upload tidak menyertakan URL gambar.');
+        }
+        onChange(result.url);
+      } catch (error) {
+        setUploadError(error?.message || 'Gambar gagal diunggah.');
+      } finally {
+        setIsUploading(false);
+        if (fileRef.current) fileRef.current.value = '';
+      }
+      return;
+    }
 
     if (!file.type.startsWith('image/')) {
       setUploadError('File harus berupa gambar (PNG, JPG, WebP, atau SVG).');
@@ -31,7 +67,11 @@ export default function ImageInput({
         return;
       }
       const reader = new FileReader();
-      reader.onload = () => onChange(String(reader.result || ''));
+      reader.onload = () => {
+        onChange(String(reader.result || ''));
+        if (fileRef.current) fileRef.current.value = '';
+      };
+      reader.onerror = () => setUploadError('Gambar tidak dapat dibaca. Coba file lain.');
       reader.readAsDataURL(file);
       return;
     }
@@ -45,15 +85,21 @@ export default function ImageInput({
         canvas.width = Math.round(img.width * scale);
         canvas.height = Math.round(img.height * scale);
         const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          setUploadError('Gambar tidak dapat diproses. Coba file lain.');
+          return;
+        }
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
         const dataUrl = canvas.toDataURL('image/webp', 0.82);
         onChange(dataUrl);
+        if (fileRef.current) fileRef.current.value = '';
       };
       img.onerror = () => {
         setUploadError('Gambar tidak dapat diproses. Coba file lain.');
       };
       img.src = String(reader.result || '');
     };
+    reader.onerror = () => setUploadError('Gambar tidak dapat dibaca. Coba file lain.');
     reader.readAsDataURL(file);
   };
 
@@ -74,10 +120,11 @@ export default function ImageInput({
             <button
               type="button"
               onClick={() => fileRef.current?.click()}
+              disabled={isUploading}
               className="inline-flex items-center gap-1.5 rounded-full bg-[#14683B] px-3.5 py-1.5 text-xs font-bold text-white hover:bg-[#0B3D24] cursor-pointer"
             >
-              <Upload className="h-3.5 w-3.5" />
-              Pilih File
+              {isUploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
+              {isUploading ? 'Mengunggah...' : 'Pilih File'}
             </button>
             {value && (
               <button
@@ -97,9 +144,10 @@ export default function ImageInput({
           <input
             ref={fileRef}
             type="file"
-            accept="image/*"
+            accept={isApiConfigured ? 'image/jpeg,image/png,image/webp' : 'image/*'}
             onChange={handleFileChange}
             className="hidden"
+            disabled={isUploading}
           />
 
           <input
@@ -117,7 +165,9 @@ export default function ImageInput({
           {uploadError && (
             <p className="text-xs font-semibold text-[#0B3D24]">⚠ {uploadError}</p>
           )}
-          <p className="text-[11px] text-[#1F2A24]/60">{helperText}</p>
+          <p className="text-[11px] text-[#1F2A24]/60">
+            {isApiConfigured ? 'Unggah gambar JPG/PNG/WebP, maksimal 2 MB, atau tempel URL gambar.' : helperText}
+          </p>
         </div>
       </div>
     </div>

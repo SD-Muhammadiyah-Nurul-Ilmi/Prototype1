@@ -7,13 +7,13 @@ Seluruh pengambilan data, penyimpanan data, login, dan CRUD panel admin dipusatk
 Atur variabel lingkungan pada file `.env` (salin dari `.env.example`):
 
 ```env
-VITE_API_URL=https://api.domain-sekolah.sch.id/api/v1
+VITE_API_URL=/wp-json/sdmni/v1
 ```
 
 - Jika `VITE_API_URL` **kosong**: frontend berjalan dalam **mode simulasi**, membaca & menulis data ke `localStorage` melalui `src/services/storageClient.js` (dengan data awal dari `src/data/`). Perubahan di panel admin langsung tampil pada halaman publik.
 - Jika `VITE_API_URL` **diisi**: fungsi di `src/services/` beralih memanggil `apiRequest()` ke endpoint REST backend.
 
-> **Catatan keamanan penting:** Autentikasi `localStorage` dan tombol demo di halaman `/login` hanya simulasi frontend. Saat backend siap, nonaktifkan tombol demo dan terapkan autentikasi serta verifikasi hak akses (`role`) di sisi server (mis. JWT / HttpOnly cookie).
+Dalam mode backend, autentikasi memakai cookie WordPress dan header `X-WP-Nonce`. Cookie dikirim otomatis oleh browser; nonce hanya disimpan sementara di memori frontend dan tidak disimpan di `localStorage`. Tombol login demo hanya tampil saat `VITE_API_URL` kosong.
 
 ---
 
@@ -23,25 +23,28 @@ VITE_API_URL=https://api.domain-sekolah.sch.id/api/v1
 
 | Fungsi | Metode & Endpoint | Keterangan |
 | --- | --- | --- |
-| `loginWithCredentials({ email, password })` | `POST /auth/login` | Mengembalikan sesi pengguna & token |
+| `loginWithCredentials({ email, password })` | `POST /auth/login` | Login WordPress; mengembalikan sesi pengguna & nonce REST |
+| *(pemulihan sesi)* | `GET /auth/session` | Memulihkan sesi cookie dan nonce setelah halaman dimuat ulang |
 | `loginDemoByRole(role)` | *(simulasi saja)* | Hapus saat produksi |
-| `logoutSession()` | `POST /auth/logout` | Menghapus sesi lokal & server |
+| `logoutSession()` | `POST /auth/logout` | Mengakhiri sesi cookie WordPress |
 | `getUsers()` | `GET /pengguna` | Khusus `super_admin` |
 | `createUser(payload)` | `POST /pengguna` | Khusus `super_admin` |
 | `updateUser(id, payload)` | `PUT /pengguna/:id` | Khusus `super_admin` |
 | `deleteUser(id)` | `DELETE /pengguna/:id` | Khusus `super_admin` |
 
-**Respons sukses `POST /auth/login` yang diharapkan:**
+**Respons sukses `POST /auth/login` dan `GET /auth/session`:**
 ```json
 {
-  "id": "user-1",
+  "id": "12",
   "nama": "Nama Pengelola",
   "email": "admin@sdmuhnuril.sch.id",
   "role": "super_admin",
   "roleLabel": "Super Admin",
-  "token": "jwt-atau-session-token"
+  "nonce": "nonce-wp-rest"
 }
 ```
+
+Nonce dikirim pada request berikutnya melalui header `X-WP-Nonce`; tidak ada bearer token atau token autentikasi di `localStorage`. Endpoint `GET /auth/session` hanya membaca cookie login yang valid dan mengembalikan sesi/noncenya.
 
 ### Matriks Hak Akses per Role (`src/utils/permissions.js`)
 
@@ -66,6 +69,7 @@ VITE_API_URL=https://api.domain-sekolah.sch.id/api/v1
 Menu di luar hak akses disembunyikan di sidebar, dan akses URL langsung diblokir oleh `RequirePermission` (`src/components/ProtectedRoute.jsx`).
 
 ### Akun Demo Bawaan
+- Hanya untuk mode simulasi frontend; plugin tidak membuat atau menyertakan akun demo.
 - `superadmin@sdmuhnuril.demo` (`super_admin`)
 - `konten@sdmuhnuril.demo` (`admin_konten`)
 - `ppdb@sdmuhnuril.demo` (`panitia_ppdb`)
@@ -91,7 +95,7 @@ Seluruh kunci didefinisikan di `src/services/storageClient.js`:
 | `sdmni_ppdb_registrations_v1` | `ppdbService.js` | `GET/POST /ppdb/pendaftaran`, `PUT/DELETE /ppdb/pendaftaran/:id` |
 | `sdmni_contact_messages_v1` | `contactService.js` | `GET/POST /kontak/pesan`, `PATCH/DELETE /kontak/pesan/:id` |
 | `sdmni_users_v1` | `authService.js` | `GET/POST /pengguna`, `PUT/DELETE /pengguna/:id` |
-| `sdmni_auth_session_v1` | `authService.js` | `POST /auth/login`, `POST /auth/logout` |
+| `sdmni_auth_session_v1` | `authService.js` | Simulasi lokal saja; sesi backend berada di cookie WordPress |
 
 Setiap penyimpanan di `writeStorage()` memicu event `sdmni:data-updated` sehingga komponen global (Header logo, Footer, tombol WhatsApp melayang) langsung sinkron tanpa perlu refresh.
 
@@ -101,10 +105,7 @@ Setiap penyimpanan di `writeStorage()` memicu event `sdmni:data-updated` sehingg
 
 Saat mode simulasi, komponen `src/components/admin/ImageInput.jsx` mengonversi gambar lokal ke **Data URL** (diresize ke WebP untuk menghemat kuota `localStorage`) atau menerima URL gambar eksternal (`https://...`).
 
-Saat backend siap:
-1. Sediakan endpoint upload file (mis. `POST /upload` dengan `multipart/form-data`).
-2. Kembalikan URL permanen file gambar/logo tersebut.
-3. Simpan URL ke field `logo`, `foto`, atau `gambar` masing-masing entitas.
+Saat backend aktif, `ImageInput` mengirim file langsung ke `POST /upload` menggunakan `multipart/form-data` dengan field `file`. Format JPG/PNG/WebP dibatasi maksimal 2 MB. Plugin menyimpan file di Media Library dan frontend menyimpan URL permanennya ke field `logo`, `foto`, atau `gambar`.
 
 ---
 
@@ -201,6 +202,8 @@ Jika suatu field bernilai `""`, `null`, atau `[]`, halaman publik **tidak** mena
 
 Saat backend menyimpan data, tambahkan: `id`, `kodePendaftaran`, `status` (`"Baru"` | `"Diverifikasi"` | `"Diterima"` | `"Ditolak"`), dan `tanggalDaftar`.
 
+Respons publik hanya memuat `sukses`, `kodePendaftaran`, dan `pesan`; data pribadi anak tidak dikirim kembali oleh endpoint publik. Data pendaftar hanya dapat dibaca atau dikelola oleh role yang berwenang.
+
 ### B. Formulir Kontak (`POST /kontak/pesan`)
 
 | Field (`name`) | Tipe | Wajib | Validasi Browser |
@@ -215,13 +218,6 @@ Saat backend menyimpan data, tambahkan: `id`, `dibaca` (`boolean`), dan `tanggal
 
 ---
 
-## 7. Penambahan Header Authorization (Saat Backend Siap)
+## 7. Autentikasi REST WordPress
 
-Di `src/services/apiClient.js`, tambahkan header `Authorization` dari sesi tersimpan:
-
-```js
-const session = JSON.parse(localStorage.getItem('sdmni_auth_session_v1') || 'null');
-const authHeader = session?.token ? { Authorization: `Bearer ${session.token}` } : {};
-```
-
-Lalu gabungkan `authHeader` ke dalam `headers` pada `fetch()`.
+Frontend memakai cookie login WordPress dan mengirim `X-WP-Nonce` pada request yang terautentikasi. Nonce berada di memori saja. Sesudah halaman dimuat ulang, `GET /auth/session` memvalidasi cookie pengelola dan memberikan nonce baru; endpoint ini hanya membaca sesi dan tidak menerima perubahan data. Tidak ada header `Authorization` atau token autentikasi di `localStorage`.

@@ -1,5 +1,11 @@
 import { usersData } from '../data/usersData';
-import { apiRequest, isApiConfigured, simulateDelay } from './apiClient';
+import {
+  apiRequest,
+  clearApiNonce,
+  isApiConfigured,
+  setApiNonce,
+  simulateDelay,
+} from './apiClient';
 import {
   readStorage,
   removeStorage,
@@ -10,10 +16,40 @@ import { ROLE_LABELS, ROLES } from '../utils/permissions';
 import { generateId } from '../utils/helpers';
 
 export function getStoredSession() {
-  return readStorage(STORAGE_KEYS.AUTH_SESSION, null);
+  if (isApiConfigured) {
+    return null;
+  }
+
+  const session = readStorage(STORAGE_KEYS.AUTH_SESSION, null);
+  if (session && typeof session === 'object' && !Array.isArray(session)) {
+    const safeSession = withoutCredentials(session);
+    if (
+      Object.prototype.hasOwnProperty.call(session, 'token')
+      || Object.prototype.hasOwnProperty.call(session, 'nonce')
+    ) {
+      writeStorage(STORAGE_KEYS.AUTH_SESSION, safeSession);
+    }
+    return safeSession;
+  }
+
+  return session;
+}
+
+function withoutCredentials(session) {
+  if (!session || typeof session !== 'object' || Array.isArray(session)) {
+    return session;
+  }
+
+  const safeSession = { ...session };
+  delete safeSession.token;
+  delete safeSession.nonce;
+  return safeSession;
 }
 
 export async function loginDemoByRole(role) {
+  if (isApiConfigured) {
+    throw new Error('Login demo hanya tersedia saat backend belum dikonfigurasi.');
+  }
   if (!Object.values(ROLES).includes(role)) {
     throw new Error('Role tidak dikenal.');
   }
@@ -26,7 +62,6 @@ export async function loginDemoByRole(role) {
     email: matched?.email || `${role}@sdmuhnuril.demo`,
     role,
     roleLabel: ROLE_LABELS[role],
-    token: `demo-token-${role}-${Date.now()}`,
     loginPada: new Date().toISOString(),
   };
   writeStorage(STORAGE_KEYS.AUTH_SESSION, session);
@@ -39,8 +74,12 @@ export async function loginWithCredentials({ email, password }) {
       method: 'POST',
       body: JSON.stringify({ email, password }),
     });
-    writeStorage(STORAGE_KEYS.AUTH_SESSION, response);
-    return response;
+    if (!response || typeof response.nonce !== 'string' || response.nonce === '') {
+      throw new Error('Respons login tidak menyertakan nonce WordPress yang valid.');
+    }
+    setApiNonce(response.nonce);
+    removeStorage(STORAGE_KEYS.AUTH_SESSION);
+    return withoutCredentials(response);
   }
 
   await simulateDelay(280);
@@ -62,21 +101,37 @@ export async function loginWithCredentials({ email, password }) {
     email: matched.email,
     role: matched.role,
     roleLabel: ROLE_LABELS[matched.role] || matched.role,
-    token: `demo-token-${matched.role}-${Date.now()}`,
     loginPada: new Date().toISOString(),
   };
   writeStorage(STORAGE_KEYS.AUTH_SESSION, session);
   return session;
 }
 
+export async function restoreApiSession() {
+  if (!isApiConfigured) {
+    return null;
+  }
+
+  const response = await apiRequest('/auth/session', { skipNonce: true });
+  if (!response || typeof response.nonce !== 'string' || response.nonce === '') {
+    throw new Error('Respons sesi tidak menyertakan nonce WordPress yang valid.');
+  }
+
+  setApiNonce(response.nonce);
+  return withoutCredentials(response);
+}
+
 export async function logoutSession() {
   if (isApiConfigured) {
     try {
       await apiRequest('/auth/logout', { method: 'POST' });
-    } catch {
-      // Tetap hapus sesi lokal
+    } finally {
+      clearApiNonce();
+      removeStorage(STORAGE_KEYS.AUTH_SESSION);
     }
+    return;
   }
+
   await simulateDelay(100);
   removeStorage(STORAGE_KEYS.AUTH_SESSION);
 }
