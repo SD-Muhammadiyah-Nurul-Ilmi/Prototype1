@@ -61,8 +61,8 @@ export default function Navbar() {
     item.children?.some((child) => location.pathname === child.to);
 
   const handleLogout = async () => {
-    await logout();
-    navigate('/');
+    const logoutError = await logout();
+    navigate(logoutError ? '/login' : '/');
   };
 
   const roleLabel = user ? ROLE_LABELS[user.role] || user.roleLabel || user.role : '';

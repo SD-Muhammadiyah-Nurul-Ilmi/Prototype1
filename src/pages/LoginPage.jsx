@@ -12,10 +12,11 @@ import Card from '../components/Card';
 import Button from '../components/Button';
 import { useAuth } from '../components/AuthProvider';
 import { useSite } from '../components/SiteProvider';
+import { isApiConfigured } from '../services/apiClient';
 import { ROLE_DESCRIPTIONS, ROLES } from '../utils/permissions';
 
 export default function LoginPage() {
-  const { user, login, loginDemo, authLoading } = useAuth();
+  const { user, login, loginDemo, authLoading, authError } = useAuth();
   const { siteInfo } = useSite();
   const navigate = useNavigate();
   const location = useLocation();
@@ -45,6 +46,7 @@ export default function LoginPage() {
   };
 
   const handleDemoLogin = async (role) => {
+    if (isApiConfigured) return;
     setError('');
     try {
       await loginDemo(role);
@@ -58,31 +60,33 @@ export default function LoginPage() {
     <section className="mx-auto max-w-4xl px-5 py-10 sm:px-6 lg:px-8 lg:py-14">
       <div className="text-center">
         <span className="inline-flex rounded-full bg-[#D9EFC2] px-4 py-1 text-xs font-bold text-[#0B3D24]">
-          Portal Pengelola · Simulasi Frontend
+          {isApiConfigured ? 'Portal Pengelola · Backend WordPress' : 'Portal Pengelola · Simulasi Frontend'}
         </span>
         <h1 className="mt-3 text-2xl font-extrabold text-[#0B3D24] sm:text-3xl">
           Masuk ke Mode Admin
         </h1>
         <p className="mx-auto mt-2 max-w-lg text-sm text-[#1F2A24]/80">
-          Satu halaman masuk untuk seluruh peran pengelola {siteInfo.nama}. Login dan penyimpanan saat ini menggunakan simulasi lokal (<code>localStorage</code>).
+          {isApiConfigured
+            ? `Masuk menggunakan akun WordPress untuk mengelola ${siteInfo.nama}.`
+            : <>Satu halaman masuk untuk seluruh peran pengelola {siteInfo.nama}. Login dan penyimpanan saat ini menggunakan simulasi lokal (<code>localStorage</code>).</>}
         </p>
       </div>
 
-      <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div className={`mt-8 grid grid-cols-1 gap-6 ${isApiConfigured ? '' : 'lg:grid-cols-2'}`}>
         {/* Form Login Standar */}
         <Card className="p-6 sm:p-7">
           <h2 className="text-lg font-extrabold text-[#0B3D24]">Masuk dengan Akun</h2>
           <p className="mt-1 text-xs text-[#1F2A24]/70">
-            Siap disambungkan ke endpoint autentikasi backend.
+            {isApiConfigured ? 'Gunakan email dan kata sandi akun pengelola WordPress.' : 'Siap disambungkan ke endpoint autentikasi backend.'}
           </p>
 
-          {error && (
+          {(error || authError) && (
             <div
               role="alert"
               className="mt-4 flex items-start gap-2.5 rounded-2xl border border-[#F2B81F] bg-[#F2B81F]/20 p-3.5 text-xs font-semibold text-[#0B3D24]"
             >
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>{error}</span>
+              <span>{error || authError}</span>
             </div>
           )}
 
@@ -96,7 +100,7 @@ export default function LoginPage() {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="superadmin@sdmuhnuril.demo"
+                placeholder={isApiConfigured ? 'nama@domain-sekolah.sch.id' : 'superadmin@sdmuhnuril.demo'}
                 autoComplete="email"
                 className="mt-1.5 w-full rounded-2xl border border-[#14683B]/20 bg-white px-4 py-2.5 text-sm focus:border-[#14683B] focus:outline-none focus:ring-4 focus:ring-[#14683B]/15"
               />
@@ -134,8 +138,7 @@ export default function LoginPage() {
           </form>
         </Card>
 
-        {/* Tombol Cepat Mode Demo */}
-        <Card variant="soft" className="p-6 sm:p-7">
+        {!isApiConfigured && <Card variant="soft" className="p-6 sm:p-7">
           <h2 className="text-lg font-extrabold text-[#0B3D24]">Mode Demo (Coba Cepat)</h2>
           <p className="mt-1 text-xs text-[#1F2A24]/75">
             Pilih salah satu peran di bawah ini untuk mencoba hak akses panel admin secara instan:
@@ -187,7 +190,7 @@ export default function LoginPage() {
               </div>
             </button>
           </div>
-        </Card>
+        </Card>}
       </div>
     </section>
   );
