@@ -3,7 +3,62 @@ import { extracurricularsData } from '../data/extracurricularsData';
 import { achievementsData } from '../data/achievementsData';
 import { apiRequest, isApiConfigured, simulateDelay } from './apiClient';
 import { readStorage, STORAGE_KEYS, writeStorage } from './storageClient';
-import { generateId } from '../utils/helpers';
+import { generateId, isEmptyValue } from '../utils/helpers';
+
+const EXTRACURRICULARS_SEED_KEY = 'sdmni_extracurriculars_seed_v2';
+const ACHIEVEMENTS_SEED_KEY = 'sdmni_achievements_seed_v1';
+
+function ensureSeededItems(storageKey, seedKey, defaults, updateEmptyDescriptions = false) {
+  const stored = readStorage(storageKey, null);
+  let seeded = false;
+  try {
+    seeded = window.localStorage.getItem(seedKey) === '1';
+  } catch {
+    seeded = false;
+  }
+
+  if (!Array.isArray(stored) || (stored.length === 0 && !seeded)) {
+    const initial = structuredClone(defaults);
+    try {
+      window.localStorage.setItem(seedKey, '1');
+      writeStorage(storageKey, initial);
+    } catch {
+      // Abaikan jika localStorage tidak tersedia
+    }
+    return initial;
+  }
+
+  if (seeded) return stored;
+
+  const existingIds = new Set(stored.map((item) => item.id));
+  const existingNames = new Set(
+    stored.map((item) => `${item.nama || item.judul || ''}`.trim().toLowerCase())
+  );
+  const mergedStored = updateEmptyDescriptions
+    ? stored.map((item) => {
+        const updated = defaults.find((entry) => entry.id === item.id);
+        if (!updated || !isEmptyValue(item.deskripsi)) return item;
+        return {
+          ...updated,
+          ...item,
+          deskripsi: updated.deskripsi,
+          unggulan: updated.unggulan,
+        };
+      })
+    : stored;
+  const missing = defaults.filter((item) => {
+    const name = `${item.nama || item.judul || ''}`.trim().toLowerCase();
+    return !existingIds.has(item.id) && !existingNames.has(name);
+  });
+  const merged = [...missing, ...mergedStored];
+  try {
+    window.localStorage.setItem(seedKey, '1');
+    writeStorage(storageKey, merged);
+  } catch {
+    // Abaikan jika localStorage tidak tersedia
+  }
+  return merged;
+}
 
 // --- Program ---
 export async function getPrograms() {
@@ -58,7 +113,12 @@ export async function getExtracurriculars() {
     return apiRequest('/ekstrakurikuler');
   }
   await simulateDelay(120);
-  return readStorage(STORAGE_KEYS.EXTRACURRICULARS, extracurricularsData);
+  return ensureSeededItems(
+    STORAGE_KEYS.EXTRACURRICULARS,
+    EXTRACURRICULARS_SEED_KEY,
+    extracurricularsData,
+    true
+  );
 }
 
 export async function createExtracurricular(payload) {
@@ -110,7 +170,11 @@ export async function getAchievements() {
     return apiRequest('/prestasi');
   }
   await simulateDelay(120);
-  return readStorage(STORAGE_KEYS.ACHIEVEMENTS, achievementsData);
+  return ensureSeededItems(
+    STORAGE_KEYS.ACHIEVEMENTS,
+    ACHIEVEMENTS_SEED_KEY,
+    achievementsData
+  );
 }
 
 export async function createAchievement(payload) {

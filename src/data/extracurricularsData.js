@@ -13,9 +13,10 @@ export const extracurricularsData = [
   {
     id: 'tahfidz',
     nama: 'Tahfidz',
-    unggulan: false,
+    unggulan: true,
     kategori: 'Keagamaan',
-    deskripsi: '',
+    deskripsi:
+      'Kegiatan unggulan untuk mendampingi siswa menghafal Al-Qur’an dan membangun kebiasaan dekat dengan Al-Qur’an.',
     jadwal: '',
     pembina: '',
     tempat: '',

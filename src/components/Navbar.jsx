@@ -4,6 +4,7 @@ import { ChevronDown, LayoutDashboard, LogIn, LogOut, Menu, X } from 'lucide-rea
 import { useAuth } from './AuthProvider';
 import { useSite } from './SiteProvider';
 import { ROLE_LABELS } from '../utils/permissions';
+import schoolLogo from '../public/images/logo.webp';
 
 const navItems = [
   { label: 'Beranda', to: '/' },
@@ -77,16 +78,13 @@ export default function Navbar() {
           to="/"
           className="inline-flex items-center gap-2.5 text-base sm:text-[18px] tracking-tight text-[#14683B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14683B]/40 rounded-lg shrink-0"
         >
-          {siteInfo.logo && (
-            <img
-              src={siteInfo.logo}
-              alt={`Logo ${siteInfo.nama}`}
-              className="h-9 w-9 rounded-full object-contain bg-white border border-[#14683B]/15 p-0.5"
-            />
-          )}
-          <span className="truncate max-w-[230px] sm:max-w-none">
-            <span className="font-extrabold">SD Muhammadiyah</span>{' '}
-            <span className="font-medium">Nurul Ilmi</span>
+          <img
+            src={siteInfo.logo || schoolLogo}
+            alt={`Logo ${siteInfo.nama}`}
+            className="h-9 w-9 shrink-0 object-contain bg-white border border-[#14683B]/15 p-0.5"
+          />
+          <span className="max-w-[230px] truncate font-extrabold sm:max-w-none">
+            {siteInfo.nama}
           </span>
         </Link>
 

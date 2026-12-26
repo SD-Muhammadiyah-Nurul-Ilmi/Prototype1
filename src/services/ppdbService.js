@@ -1,14 +1,46 @@
 import { ppdbData } from '../data/ppdbData';
 import { apiRequest, isApiConfigured, simulateDelay } from './apiClient';
 import { readStorage, STORAGE_KEYS, writeStorage } from './storageClient';
-import { generateId } from '../utils/helpers';
+import { generateId, isEmptyValue } from '../utils/helpers';
 
 export async function getPpdbInfo() {
   if (isApiConfigured) {
     return apiRequest('/ppdb/info');
   }
   await simulateDelay(120);
-  return readStorage(STORAGE_KEYS.PPDB_INFO, ppdbData);
+  const stored = readStorage(STORAGE_KEYS.PPDB_INFO, null);
+  if (!stored) return structuredClone(ppdbData);
+
+  const storedContacts = stored.kontakPanitia;
+  const kontakPanitia = Array.isArray(storedContacts)
+    ? storedContacts
+    : storedContacts?.whatsapp && storedContacts.whatsapp !== '6281542450268'
+      ? [storedContacts]
+      : ppdbData.kontakPanitia;
+
+  return {
+    ...ppdbData,
+    ...stored,
+    tahunAjaran: isEmptyValue(stored.tahunAjaran)
+      ? ppdbData.tahunAjaran
+      : stored.tahunAjaran,
+    statusPendaftaran: isEmptyValue(stored.statusPendaftaran)
+      ? ppdbData.statusPendaftaran
+      : stored.statusPendaftaran,
+    biayaPendaftaran: isEmptyValue(stored.biayaPendaftaran)
+      ? ppdbData.biayaPendaftaran
+      : stored.biayaPendaftaran,
+    jadwalPenting: isEmptyValue(stored.jadwalPenting)
+      ? ppdbData.jadwalPenting
+      : stored.jadwalPenting,
+    persyaratan: isEmptyValue(stored.persyaratan)
+      ? ppdbData.persyaratan
+      : stored.persyaratan,
+    alurPendaftaran: isEmptyValue(stored.alurPendaftaran)
+      ? ppdbData.alurPendaftaran
+      : stored.alurPendaftaran,
+    kontakPanitia,
+  };
 }
 
 export async function savePpdbInfo(nextInfo) {
