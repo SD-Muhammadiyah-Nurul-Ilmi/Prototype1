@@ -5,7 +5,29 @@ import { apiRequest, isApiConfigured, simulateDelay } from './apiClient';
 import { readStorage, STORAGE_KEYS, writeStorage } from './storageClient';
 import { generateId, isEmptyValue } from '../utils/helpers';
 
-const TEACHERS_SEED_KEY = 'sdmni_teachers_seed_v2';
+const TEACHERS_SEED_KEY = 'sdmni_teachers_seed_v3';
+const FACILITIES_SEED_KEY = 'sdmni_facilities_seed_v1';
+const legacyTeacherNames = {
+  'guru-juli': 'Juli',
+  'guru-ariz': 'Ariz',
+  'guru-mahmud': 'Mahmud',
+  'guru-alfian': 'Alfian',
+  'guru-dwi-astuti': 'Dwi Astuti',
+  'guru-anisah-harini': 'Anisah Harini',
+  'guru-azizah': 'Azizah',
+  'guru-nuning': 'Nuning',
+  'guru-anis': 'Anis',
+  'guru-sofi': 'Sofi',
+  'guru-padmi': 'Padmi',
+  'guru-mega': 'Mega',
+  'guru-nur': 'Nur',
+  'guru-ranti': 'Ranti',
+  'guru-jeki': 'Jeki',
+  'guru-suci': 'Suci',
+  'guru-ayu': 'Ayu',
+  'guru-akbar': 'Akbar',
+  'guru-toni': 'Toni',
+};
 
 function ensureSeededTeachers() {
   const stored = readStorage(STORAGE_KEYS.TEACHERS, null);
@@ -32,12 +54,18 @@ function ensureSeededTeachers() {
     const existingNames = new Set(
       stored.map((item) => `${item.nama || ''}`.trim().toLowerCase())
     );
-    const missing = teachersData.filter(
-      (item) =>
+    const migrated = stored.map((person) => {
+      const updated = teachersData.find((item) => item.id === person.id);
+      if (!updated || legacyTeacherNames[person.id] !== person.nama) return person;
+      return { ...person, ...updated, foto: person.foto || updated.foto };
+    });
+    const missing = teachersData.filter((item) => {
+      return (
         !existingIds.has(item.id) &&
         !existingNames.has(item.nama.trim().toLowerCase())
-    );
-    const merged = [...missing, ...stored];
+      );
+    });
+    const merged = [...missing, ...migrated];
     try {
       window.localStorage.setItem(TEACHERS_SEED_KEY, '1');
       writeStorage(STORAGE_KEYS.TEACHERS, merged);
@@ -50,6 +78,48 @@ function ensureSeededTeachers() {
   return stored;
 }
 
+function ensureSeededFacilities() {
+  const stored = readStorage(STORAGE_KEYS.FACILITIES, null);
+  let seeded = false;
+  try {
+    seeded = window.localStorage.getItem(FACILITIES_SEED_KEY) === '1';
+  } catch {
+    seeded = false;
+  }
+
+  if (!Array.isArray(stored) || (stored.length === 0 && !seeded)) {
+    const initial = structuredClone(facilitiesData);
+    try {
+      window.localStorage.setItem(FACILITIES_SEED_KEY, '1');
+      writeStorage(STORAGE_KEYS.FACILITIES, initial);
+    } catch {
+      // Abaikan jika localStorage tidak tersedia
+    }
+    return initial;
+  }
+
+  if (!seeded) {
+    const existingIds = new Set(stored.map((item) => item.id));
+    const existingNames = new Set(
+      stored.map((item) => `${item.nama || ''}`.trim().toLowerCase())
+    );
+    const missing = facilitiesData.filter(
+      (item) =>
+        !existingIds.has(item.id) &&
+        !existingNames.has(item.nama.trim().toLowerCase())
+    );
+    const merged = [...missing, ...stored];
+    try {
+      window.localStorage.setItem(FACILITIES_SEED_KEY, '1');
+      writeStorage(STORAGE_KEYS.FACILITIES, merged);
+    } catch {
+      // Abaikan jika localStorage tidak tersedia
+    }
+    return merged;
+  }
+  return stored;
+}
+
 export async function getSchoolProfile() {
   if (isApiConfigured) {
     return apiRequest('/sekolah/profil');
@@ -57,6 +127,8 @@ export async function getSchoolProfile() {
   await simulateDelay(120);
   const stored = readStorage(STORAGE_KEYS.SCHOOL_PROFILE, schoolInfo);
   if (!stored) return structuredClone(schoolInfo);
+  const storedProfile = stored.profil || {};
+  const storedWelcome = storedProfile.sambutanKepalaSekolah || {};
   return {
     ...schoolInfo,
     ...stored,
@@ -70,7 +142,23 @@ export async function getSchoolProfile() {
     },
     profil: {
       ...schoolInfo.profil,
-      ...(stored.profil || {}),
+      ...storedProfile,
+      sambutanKepalaSekolah: {
+        ...schoolInfo.profil.sambutanKepalaSekolah,
+        ...storedWelcome,
+        nama: isEmptyValue(storedWelcome.nama)
+          ? schoolInfo.profil.sambutanKepalaSekolah.nama
+          : storedWelcome.nama,
+        pesan: isEmptyValue(storedWelcome.pesan)
+          ? schoolInfo.profil.sambutanKepalaSekolah.pesan
+          : storedWelcome.pesan,
+      },
+      sejarah: isEmptyValue(storedProfile.sejarah)
+        ? schoolInfo.profil.sejarah
+        : storedProfile.sejarah,
+      visi: isEmptyValue(storedProfile.visi)
+        ? schoolInfo.profil.visi
+        : storedProfile.visi,
     },
   };
 }
@@ -146,7 +234,7 @@ export async function getFacilities() {
     return apiRequest('/fasilitas');
   }
   await simulateDelay(120);
-  return readStorage(STORAGE_KEYS.FACILITIES, facilitiesData);
+  return ensureSeededFacilities();
 }
 
 export async function createFacility(payload) {

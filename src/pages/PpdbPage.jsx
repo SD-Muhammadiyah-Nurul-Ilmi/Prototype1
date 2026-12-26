@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   ClipboardList,
   Loader2,
+  MessageCircle,
   Send,
   ShieldCheck,
 } from 'lucide-react';
@@ -13,7 +14,13 @@ import Card from '../components/Card';
 import Button from '../components/Button';
 import { EmptyState, ErrorState, LoadingState } from '../components/StatusState';
 import { getPpdbInfo, submitPpdbForm } from '../services/ppdbService';
-import { cleanEmptyList, displayOrSoon, isEmptyValue } from '../utils/helpers';
+import {
+  buildWhatsAppUrl,
+  cleanEmptyList,
+  displayOrSoon,
+  formatWhatsAppDisplay,
+  isEmptyValue,
+} from '../utils/helpers';
 
 const initialForm = {
   namaCalonSiswa: '',
@@ -127,13 +134,18 @@ export default function PpdbPage() {
   const persyaratanList = cleanEmptyList(info?.persyaratan);
   const jadwalList = Array.isArray(info?.jadwalPenting) ? info.jadwalPenting : [];
   const alurList = Array.isArray(info?.alurPendaftaran) ? info.alurPendaftaran : [];
+  const kontakPanitia = Array.isArray(info?.kontakPanitia)
+    ? info.kontakPanitia
+    : info?.kontakPanitia?.nama
+      ? [info.kontakPanitia]
+      : [];
 
   return (
     <div>
       <OrganicPageHeader
         title="PPDB / SPMB"
         subtitle="Informasi Penerimaan Peserta Didik Baru / Sistem Penerimaan Murid Baru SD Muhammadiyah Nurul Ilmi Karangdowo."
-        badge="Pendaftaran Awal Online"
+        badge="Tahun Ajaran 2027/2028"
         breadcrumbs={[{ label: 'PPDB / SPMB' }]}
       />
 
@@ -247,6 +259,33 @@ export default function PpdbPage() {
                 </div>
               </Card>
             </div>
+            {kontakPanitia.length > 0 && (
+              <Card>
+                <h2 className="text-lg font-extrabold text-[#0B3D24]">
+                  Kontak Panitia PPDB
+                </h2>
+                <p className="mt-1 text-sm text-[#1F2A24]/75">
+                  Hubungi panitia untuk informasi dan pendaftaran.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-3">
+                  {kontakPanitia.map((kontak) => {
+                    const url = buildWhatsAppUrl(kontak.whatsapp);
+                    return (
+                      <a
+                        key={kontak.whatsapp}
+                        href={url || undefined}
+                        target={url ? '_blank' : undefined}
+                        rel={url ? 'noopener noreferrer' : undefined}
+                        className="inline-flex items-center gap-2 rounded-full bg-[#D9EFC2] px-4 py-2 text-sm font-bold text-[#0B3D24] hover:bg-[#c8e7a8]"
+                      >
+                        <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                        {kontak.nama}: {formatWhatsAppDisplay(kontak.whatsapp)}
+                      </a>
+                    );
+                  })}
+                </div>
+              </Card>
+            )}
           </div>
         )}
 
